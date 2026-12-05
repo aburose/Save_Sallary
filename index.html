@@ -1,0 +1,2928 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مُدبّر | إدارة الراتب والالتزامات المالية الشهرية</title>
+
+  <!-- خطوط عربية احترافية: Cairo و Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS عبر CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js للرسوم البيانية التفاعلية -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <script>
+    // إعدادات Tailwind المخصصة للهوية والخطوط والوضع الليلي والنهاري
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Tajawal', 'sans-serif'],
+            display: ['Cairo', 'sans-serif'],
+            body: ['Tajawal', 'Cairo', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              300: '#6ee7b7',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            },
+            navy: {
+              850: '#10192b',
+              900: '#0b1221',
+              950: '#060a14',
+            },
+            amberGold: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          },
+          screens: {
+            '3xl': '1920px',
+            '4xl': '2560px',
+          },
+          boxShadow: {
+            'soft-light': '0 10px 30px -10px rgba(15, 23, 42, 0.08), 0 4px 12px -4px rgba(15, 23, 42, 0.04)',
+            'soft-dark': '0 14px 34px -12px rgba(0, 0, 0, 0.55), 0 2px 8px -2px rgba(16, 185, 129, 0.06)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* تحسينات الخطوط والأرقام والتمرير */
+    body {
+      font-family: 'Tajawal', 'Cairo', sans-serif;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Cairo', sans-serif;
+    }
+
+    .num-tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* تحسين وضوح الخطوط والأبعاد في الشاشات الكبيرة والتلفزيون الذكي */
+    @media (min-width: 1920px) {
+      html {
+        font-size: 18px;
+      }
+    }
+
+    @media (min-width: 2560px) {
+      html {
+        font-size: 21px;
+      }
+    }
+
+    /* شريط تمرير أنيق */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(16, 185, 129, 0.55);
+    }
+
+    /* حركة ناعمة للبطاقات والنوافذ */
+    @keyframes fadeInScale {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .animate-modal {
+      animation: fadeInScale 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen bg-slate-50 text-slate-800 dark:bg-navy-950 dark:text-slate-100 transition-colors duration-300 selection:bg-brand-500/20 selection:text-brand-600 dark:selection:text-brand-300">
+
+  <!-- حاوية الإشعارات العائمة (Toast) بدلاً من alert -->
+  <div id="toastContainer" class="fixed bottom-5 left-5 right-5 sm:right-auto sm:left-6 z-50 flex flex-col gap-2.5 max-w-md pointer-events-none"></div>
+
+  <!-- الشريط العلوي المتجاوب -->
+  <header class="sticky top-0 z-30 backdrop-blur-xl bg-white/85 dark:bg-navy-900/85 border-b border-slate-200/80 dark:border-slate-800/80 transition-colors duration-300">
+    <div class="max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-3.5 sm:py-4 flex flex-wrap items-center justify-between gap-3">
+      <!-- الشعار والعنوان -->
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-brand-600 via-emerald-700 to-slate-900 flex items-center justify-center shadow-lg shadow-brand-600/20 text-white shrink-0">
+          <!-- أيقونة SVG مخصصة للشعار -->
+          <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h1 class="font-heading text-xl sm:text-2xl 3xl:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              مُدبّر <span class="text-brand-600 dark:text-brand-400">المالي</span>
+            </h1>
+            <span id="currentMonthBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-semibold bg-brand-50 text-brand-700 dark:bg-brand-900/50 dark:text-brand-300 border border-brand-200/70 dark:border-brand-700/50">
+              الشهر الحالي
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            إدارة ذكية للراتب، الالتزامات الشهرية، والأقساط بالريال السعودي (ر.س)
+          </p>
+        </div>
+      </div>
+
+      <!-- أزرار التحكم السريعة والوضع الليلي/النهاري -->
+      <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+        <!-- زر إضافة التزام سريع -->
+        <button id="openAddModalBtn" type="button" class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-semibold text-sm sm:text-base shadow-md shadow-brand-600/25 transition-all cursor-pointer">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>إضافة التزام</span>
+        </button>
+
+        <!-- زر إدارة البيانات (نسخ احتياطي / شهر جديد / بيانات تجريبية) -->
+        <button id="openDataModalBtn" type="button" title="إدارة البيانات والنسخ الاحتياطي" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-white dark:bg-navy-850 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700/80 text-sm font-medium transition-all cursor-pointer">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 text-amberGold-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+          </svg>
+          <span class="hidden md:inline">البيانات والشهر</span>
+        </button>
+
+        <!-- شارة الحساب الحالي وزر تسجيل الخروج -->
+        <div id="activeUserBar" class="hidden items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50/90 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800/60">
+          <div class="text-right leading-tight">
+            <div id="activeUserNameLabel" class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white"></div>
+            <div id="activeUserEmailLabel" class="text-[11px] text-slate-500 dark:text-slate-400"></div>
+          </div>
+          <button id="logoutBtn" type="button" title="تسجيل الخروج وحماية الجلسة" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900/70 text-rose-700 dark:text-rose-300 text-xs font-bold transition-colors cursor-pointer">
+            خروج
+          </button>
+        </div>
+
+        <!-- زر تبديل الوضع الليلي والنهاري -->
+        <button id="themeToggleBtn" type="button" aria-label="تبديل الوضع الليلي والنهاري" title="تبديل الوضع الليلي / النهاري" class="inline-flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white dark:bg-navy-850 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-amberGold-400 border border-slate-200 dark:border-slate-700/80 transition-all cursor-pointer">
+          <!-- أيقونة الشمس (تظهر في الوضع الليلي) -->
+          <svg id="sunIcon" class="w-5 h-5 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <!-- أيقونة الهلال (تظهر في الوضع النهاري) -->
+          <svg id="moonIcon" class="w-5 h-5 block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- بوابة تسجيل الدخول وإنشاء حساب لحماية خصوصية بيانات كل عميل -->
+  <section id="authGateSection" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      <!-- بطاقة التوضيح الأمني والخصوصية -->
+      <div class="lg:col-span-6 rounded-3xl bg-gradient-to-br from-brand-700 via-emerald-800 to-navy-900 text-white p-6 sm:p-8 shadow-xl flex flex-col justify-between">
+        <div>
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-white/15 text-emerald-100 border border-white/20">
+            حماية الخصوصية وعزل الحسابات
+          </span>
+          <h2 class="font-heading text-2xl sm:text-3xl font-extrabold mt-4 leading-snug">
+            سجّل دخولك للوصول إلى راتبك والتزاماتك الشهرية بأمان تام
+          </h2>
+          <p class="text-sm sm:text-base text-emerald-50/90 mt-3 leading-relaxed">
+            لكل عميل حساب مستقل ومفصول بالكامل. لا يمكن لأي مستخدم آخر الاطلاع على صرفياتك أو راتبه أو تعديل بياناتك.
+          </p>
+
+          <ul class="mt-6 space-y-3 text-sm text-emerald-50">
+            <li class="flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-lg bg-white/15 flex items-center justify-center font-bold">✓</span>
+              <span>عزل كامل لبيانات كل مستخدم حسب معرّف حسابه الخاص</span>
+            </li>
+            <li class="flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-lg bg-white/15 flex items-center justify-center font-bold">✓</span>
+              <span>تشفير كلمات المرور وتأكيد صحة بيانات الدخول</span>
+            </li>
+            <li class="flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-lg bg-white/15 flex items-center justify-center font-bold">✓</span>
+              <span>إمكانية التبديل الآمن بين الحسابات وتسجيل الخروج فوراً</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="mt-8 pt-4 border-t border-white/15 text-xs text-emerald-100/80">
+          مُدبّر المالي — نظام إدارة الميزانية والالتزامات الشهرية الخاص بكل مستخدم.
+        </div>
+      </div>
+
+      <!-- نموذج تسجيل الدخول / إنشاء حساب جديد -->
+      <div class="lg:col-span-6 rounded-3xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800/90 p-6 sm:p-8 shadow-soft-light dark:shadow-soft-dark flex flex-col justify-center">
+        <!-- تبويبات تسجيل الدخول وإنشاء حساب -->
+        <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-100 dark:bg-navy-850 mb-6">
+          <button id="tabLoginBtn" type="button" class="py-2.5 px-3 rounded-xl text-sm font-bold bg-brand-600 text-white shadow-sm transition-all cursor-pointer">
+            تسجيل الدخول
+          </button>
+          <button id="tabRegisterBtn" type="button" class="py-2.5 px-3 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer">
+            إنشاء حساب جديد
+          </button>
+        </div>
+
+        <div id="authErrorBox" class="hidden mb-4 p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/70 text-rose-700 dark:text-rose-300 text-xs sm:text-sm font-semibold"></div>
+
+        <form id="authForm" class="space-y-4" novalidate>
+          <!-- حقل الاسم الكامل يظهر فقط عند إنشاء حساب جديد -->
+          <div id="registerNameGroup" class="hidden">
+            <label for="authFullNameInput" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              الاسم الكامل <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="authFullNameInput"
+              type="text"
+              placeholder="مثال: عبدالله محمد"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-850 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500"
+            />
+          </div>
+
+          <div>
+            <label for="authEmailInput" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              البريد الإلكتروني <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="authEmailInput"
+              type="email"
+              required
+              autocomplete="email"
+              placeholder="name@example.com"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-850 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500"
+            />
+          </div>
+
+          <div>
+            <label for="authPasswordInput" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              كلمة المرور <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="authPasswordInput"
+              type="password"
+              required
+              autocomplete="current-password"
+              placeholder="6 أحرف أو أكثر"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-850 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500"
+            />
+          </div>
+
+          <button id="authSubmitBtn" type="submit" class="w-full py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm sm:text-base shadow-md shadow-brand-600/25 transition-all cursor-pointer">
+            دخول إلى حسابي
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- المحتوى الرئيسي (يظهر فقط بعد تسجيل دخول المستخدم بنجاح) -->
+  <main id="dashboardMain" class="hidden max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-6 sm:py-8 space-y-6 sm:space-y-8">
+
+    <!-- تنبيه ذكي عند تجاوز نسبة الالتزامات للحد الآمن -->
+    <div id="smartAlertBanner" class="hidden rounded-2xl p-4 sm:p-5 border transition-all duration-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="flex items-start sm:items-center gap-3.5">
+        <div id="smartAlertIconWrap" class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <div>
+          <h3 id="smartAlertTitle" class="font-heading font-bold text-base sm:text-lg">تنبيه نسبة الالتزامات الشهرية</h3>
+          <p id="smartAlertMessage" class="text-sm sm:text-base opacity-90 mt-0.5"></p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+        <span id="smartAlertBadge" class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold"></span>
+      </div>
+    </div>
+
+    <!-- الصف الأول: بطاقات الملخص المالي الفوري (4 بطاقات متجاوبة) -->
+    <section aria-label="الملخص المالي الشهري" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5 3xl:gap-7">
+
+      <!-- 1. إجمالي الدخل الشهري -->
+      <div class="rounded-2xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800/90 p-5 sm:p-6 shadow-soft-light dark:shadow-soft-dark flex flex-col justify-between transition-all hover:border-brand-500/40">
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-sm sm:text-base font-semibold text-slate-500 dark:text-slate-400">إجمالي الدخل الشهري</span>
+          <span class="w-10 h-10 rounded-xl bg-brand-50 dark:bg-brand-950/80 text-brand-600 dark:text-brand-400 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+          </span>
+        </div>
+        <div class="mt-4">
+          <div id="totalIncomeDisplay" class="font-heading text-2xl sm:text-3xl 3xl:text-4xl font-extrabold text-slate-900 dark:text-white num-tabular">
+            0.00 <span class="text-sm sm:text-base font-bold text-slate-500 dark:text-slate-400">ر.س</span>
+          </div>
+          <p id="incomeBreakdownText" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5 num-tabular">
+            راتب أساسي + دخل إضافي
+          </p>
+        </div>
+      </div>
+
+      <!-- 2. إجمالي الالتزامات الشهرية -->
+      <div class="rounded-2xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800/90 p-5 sm:p-6 shadow-soft-light dark:shadow-soft-dark flex flex-col justify-between transition-all hover:border-amberGold-500/40">
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-sm sm:text-base font-semibold text-slate-500 dark:text-slate-400">إجمالي الالتزامات</span>
+          <span class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amberGold-600 dark:text-amberGold-400 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" />
+            </svg>
+          </span>
+        </div>
+        <div class="mt-4">
+          <div id="totalObligationsDisplay" class="font-heading text-2xl sm:text-3xl 3xl:text-4xl font-extrabold text-slate-900 dark:text-white num-tabular">
+            0.00 <span class="text-sm sm:text-base font-bold text-slate-500 dark:text-slate-400">ر.س</span>
+          </div>
+          <p id="obligationsCountText" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5 num-tabular">
+            0 التزام شهري مسجل
+          </p>
+        </div>
+      </div>
+
+      <!-- 3. المتبقي من الراتب -->
+      <div class="rounded-2xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800/90 p-5 sm:p-6 shadow-soft-light dark:shadow-soft-dark flex flex-col justify-between transition-all">
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-sm sm:text-base font-semibold text-slate-500 dark:text-slate-400">المتبقي من الراتب</span>
+          <span class="w-10 h-10 rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+            </svg>
+          </span>
+        </div>
+        <div class="mt-4">
+          <div id="remainingSalaryDisplay" class="font-heading text-2xl sm:text-3xl 3xl:text-4xl font-extrabold text-brand-600 dark:text-brand-400 num-tabular">
+            0.00 <span class="text-sm sm:text-base font-bold text-slate-500 dark:text-slate-400">ر.س</span>
+          </div>
+          <p id="remainingStatusText" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5">
+            فائض متاح للادخار والمعيشة
+          </p>
+        </div>
+      </div>
+
+      <!-- 4. نسبة الالتزامات من الراتب + مؤشر التقدم -->
+      <div class="rounded-2xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800/90 p-5 sm:p-6 shadow-soft-light dark:shadow-soft-dark flex flex-col justify-between transition-all">
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-sm sm:text-base font-semibold text-slate-500 dark:text-slate-400">نسبة الالتزامات من الدخل</span>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span id="obligationRatioDisplay" class="font-heading text-2xl sm:text-3xl 3xl:text-4xl font-extrabold text-slate-900 dark:text-white num-tabular">0.0%</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400 num-tabular">الحد الآمن المقترح: <strong id="safeThresholdLabel">50%</strong></span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div id="obligationProgressBar" class="h-full rounded-full bg-brand-500 transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <!-- مؤشر الصحة المالية التفاعلي -->
+          <div id="financialHealthPill" class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs">
+            <span class="text-slate-500 dark:text-slate-400">مؤشر الصحة المالية:</span>
+            <span id="financialHealthScoreText" class="font-heading font-extrabold text-brand-600 dark:text-brand-400 num-tabular">-- / 100</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- الصف الثاني: إدارة الراتب والتقسيم الذكي + ملخص السداد والرسوم البيانية -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 3xl:gap-8">
+
+      <!-- العمود الأيمن (5 أعمدة في الشاشات الكبيرة): إدارة الراتب ومصادر الدخل والتقسيم الذكي -->
+      <div class="lg:col-span-5 space-y-6">
+
+        <!-- بطاقة إعدادات الراتب والدخل الإضافي -->
+        <div class="rounded-2xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800/90 p-5 sm:p-6 shadow-soft-light dark:shadow-soft-dark">
+          <div class="flex items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
+            <div class="flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-brand-50 dark:bg-brand-900/40 text-brand-600 dark:text-brand-400 flex items-center justify-center font-bold">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                </svg>
+              </span>
+              <div>
+                <h2 class="font-heading text-lg sm:text-xl font-bold text-slate-900 dark:text-white">إدارة الراتب والميزانية</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">تحديث الراتب الأساسي، الدخل الإضافي، وحد التنبيه</p>
+              </div>
+            </div>
+          </div>
+
+          <form id="salaryForm" class="mt-5 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="baseSalaryInput" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  الراتب الأساسي (ر.س)
+                </label>
+                <input
+                  id="baseSalaryInput"
+                  type="number"
+                  step="any"
+                  min="0"
+                  placeholder="0.00"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-850 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-bold num-tabular focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500"
+                />
+              </div>
+
+              <div>
+                <label for="bonusSalaryInput" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  دخل إضافي / بدلات (ر.س)
+                </label>
+                <input
+                  id="bonusSalaryInput"
+                  type="number"
+                  step="any"
+                  min="0"
+                  placeholder="0.00"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-850 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-bold num-tabular focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500"
+                />
+              </div>
+            </div>
+
+            <!-- حد التنبيه الذكي لنسبة الالتزامات -->
+            <div class="pt-1">
+              <div class="flex items-center justify-between text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                <label for="alertThresholdRange">حد التنبيه الذكي للالتزامات</label>
+                <span id="alertThresholdValue" class="px-2.5 py-0.5 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amberGold-700 dark:text-amberGold-400 font-bold num-tabular">50%</span>
+              </div>
+              <input
+                id="alertThresholdRange"
+                type="range"
+                min="15"
+                max="90"
+                step="5"
+                value="50"
+                class="w-full accent-brand-600 cursor-pointer"
+              />
+            </div>
+
+            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md shadow-brand-600/20 transition-all cursor-pointer">
+              حفظ الراتب والميزانية
+            </button>
+          </form>
+        </div>
+
+        <!-- بطاقة التقسيم الذكي للراتب (50 / 30 / 20 قابل للتخصيص) -->
+        <div class="rounded-2xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800/90 p-5 sm:p-6 shadow-soft-light dark:shadow-soft-dark">
+          <div class="flex items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
+            <div>
+              <h2 class="font-heading text-lg font-bold text-slate-900 dark:text-white">التقسيم الذكي للراتب</h2>
+              <p id="allocationTotalWarning" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 num-tabular">
+                مجموع النسب: 100%
+              </p>
+            </div>
+            <button id="resetAllocationBtn" type="button" class="text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline cursor-pointer">
+              استعادة 50/30/20
+            </button>
+          </div>
+
+          <div class="mt-4 space-y-3.5">
+            <!-- الاحتياجات -->
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-navy-850/80 border border-slate-200/70 dark:border-slate-800">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-bold text-slate-800 dark:text-slate-200">الاحتياجات الأساسية</span>
+                <div class="flex items-center gap-1.5">
+                  <input id="allocNeedsInput" type="number" min="0" max="100" value="50" class="w-16 px-2 py-1 rounded-lg bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-700 text-center text-sm font-bold num-tabular" />
+                  <span class="text-xs font-bold text-slate-500">%</span>
+                </div>
+              </div>
+              <div id="allocNeedsAmount" class="font-heading text-base font-extrabold text-brand-600 dark:text-brand-400 mt-1 num-tabular">0.00 ر.س</div>
+            </div>
+
+            <!-- الرغبات -->
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-navy-850/80 border border-slate-200/70 dark:border-slate-800">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-bold text-slate-800 dark:text-slate-200">الرغبات ونمط الحياة</span>
+                <div class="flex items-center gap-1.5">
+                  <input id="allocWantsInput" type="number" min="0" max="100" value="30" class="w-16 px-2 py-1 rounded-lg bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-700 text-center text-sm font-bold num-tabular" />
+                  <span class="text-xs font-bold text-slate-500">%</span>
+                </div>
+              </div>
+              <div id="allocWantsAmount" class="font-heading text-base font-extrabold text-sky-600 dark:text-sky-400 mt-1 num-tabular">0.00 ر.س</div>
+            </div>
+
+            <!-- الادخار والاستثمار -->
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-navy-850/80 border border-slate-200/70 dark:border-slate-800">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-bold text-slate-800 dark:text-slate-200">الادخار والاستثمار</span>
+                <div class="flex items-center gap-1.5">
+                  <input id="allocSavingsInput" type="number" min="0" max="100" value="20" class="w-16 px-2 py-1 rounded-lg bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-700 text-center text-sm font-bold num-tabular" />
+                  <span class="text-xs font-bold text-slate-500">%</span>
+                </div>
+              </div>
+              <div id="allocSavingsAmount" class="font-heading text-base font-extrabold text-amberGold-600 dark:text-amberGold-400 mt-1 num-tabular">0.00 ر.س</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- العمود الأيسر (7 أعمدة في الشاشات الكبيرة): ملخص السداد والرسوم البيانية التفاعلية -->
+      <div class="lg:col-span-7 space-y-6">
+
+        <!-- شريط ملخص حالة السداد (المدفوع فعلياً مقابل المتبقي للدفع) -->
+        <div class="rounded-2xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800/90 p-5 sm:p-6 shadow-soft-light dark:shadow-soft-dark">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
+            <div>
+              <h2 class="font-heading text-lg sm:text-xl font-bold text-slate-900 dark:text-white">ملخص سداد الالتزامات الشهرية</h2>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">متابعة المبالغ المسددة فعلياً والمبالغ المتبقية للدفع هذا الشهر</p>
+            </div>
+            <span id="paidProgressPercentBadge" class="self-start sm:self-auto px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-brand-50 text-brand-700 dark:bg-brand-900/50 dark:text-brand-300 num-tabular">
+              تم سداد 0%
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+            <div class="p-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/50">
+              <div class="text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-300">المدفوع فعلياً</div>
+              <div id="paidAmountDisplay" class="font-heading text-xl sm:text-2xl font-extrabold text-emerald-700 dark:text-emerald-400 mt-1 num-tabular">0.00 ر.س</div>
+              <div id="paidCountDisplay" class="text-xs text-emerald-600/80 dark:text-emerald-300/70 mt-1 num-tabular">0 التزام مدفوع</div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/70 dark:border-amber-800/50">
+              <div class="text-xs sm:text-sm font-semibold text-amber-700 dark:text-amber-300">المتبقي للدفع</div>
+              <div id="unpaidAmountDisplay" class="font-heading text-xl sm:text-2xl font-extrabold text-amber-700 dark:text-amber-400 mt-1 num-tabular">0.00 ر.س</div>
+              <div id="unpaidCountDisplay" class="text-xs text-amber-600/80 dark:text-amber-300/70 mt-1 num-tabular">0 التزام غير مدفوع</div>
+            </div>
+          </div>
+
+          <!-- شريط تقدم السداد -->
+          <div class="mt-4">
+            <div class="w-full h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div id="paidProgressBar" class="h-full rounded-full bg-gradient-to-l from-brand-500 to-emerald-600 transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- الرسوم البيانية التفاعلية -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- الرسم البياني الأول: توزيع الالتزامات حسب الفئات -->
+          <div class="rounded-2xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800/90 p-5 sm:p-6 shadow-soft-light dark:shadow-soft-dark flex flex-col">
+            <h3 class="font-heading text-base sm:text-lg font-bold text-slate-900 dark:text-white">توزيع الالتزامات حسب الفئة</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">نسب وقيمة كل فئة من إجمالي الالتزامات</p>
+            <div class="relative flex-1 min-h-[240px] sm:min-h-[270px] flex items-center justify-center">
+              <canvas id="categoryChartCanvas"></canvas>
+              <div id="categoryChartEmpty" class="hidden text-center text-sm text-slate-400 py-8">
+                لا توجد التزامات لعرض الرسم البياني
+              </div>
+            </div>
+          </div>
+
+          <!-- الرسم البياني الثاني: نسبة الالتزامات مقابل المتبقي من الراتب -->
+          <div class="rounded-2xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800/90 p-5 sm:p-6 shadow-soft-light dark:shadow-soft-dark flex flex-col">
+            <h3 class="font-heading text-base sm:text-lg font-bold text-slate-900 dark:text-white">الالتزامات مقابل المتبقي من الدخل</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">مقارنة إجمالي الالتزامات بالرصيد المتبقي</p>
+            <div class="relative flex-1 min-h-[240px] sm:min-h-[270px] flex items-center justify-center">
+              <canvas id="salaryComparisonChartCanvas"></canvas>
+              <div id="salaryChartEmpty" class="hidden text-center text-sm text-slate-400 py-8">
+                أدخل قيمة الراتب أو أضف التزامات لعرض المقارنة
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- الصف الثالث: إدارة الالتزامات الشهرية والأقساط -->
+    <section aria-label="قائمة الالتزامات الشهرية" class="rounded-2xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800/90 p-5 sm:p-6 lg:p-7 shadow-soft-light dark:shadow-soft-dark">
+      <!-- رأس القسم وأدوات التصفية والبحث -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-100 dark:border-slate-800">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <h2 class="font-heading text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">الالتزامات الشهرية والأقساط</h2>
+            <span id="filteredCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 num-tabular">0</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+            يمكنك تبديل حالة السداد بنقرة واحدة، أو تعديل/حذف أي التزام بسهولة
+          </p>
+        </div>
+
+        <!-- البحث والتصفية -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <!-- حقل البحث -->
+          <div class="relative flex-1 sm:w-60">
+            <input
+              id="searchObligationsInput"
+              type="text"
+              placeholder="ابحث باسم الالتزام أو ملاحظة..."
+              class="w-full pr-9 pl-3 py-2 rounded-xl bg-slate-50 dark:bg-navy-850 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition-all"
+            />
+            <svg class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+
+          <!-- تصفية حسب الفئة -->
+          <select
+            id="categoryFilterSelect"
+            aria-label="تصفية حسب الفئة"
+            class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-navy-850 border border-slate-200 dark:border-slate-700 text-sm font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 cursor-pointer"
+          >
+            <option value="all">جميع الفئات</option>
+            <option value="سكن وإيجار">سكن وإيجار</option>
+            <option value="سيارة وتمويل">سيارة وتمويل</option>
+            <option value="فواتير وخدمات">فواتير وخدمات</option>
+            <option value="اشتراكات">اشتراكات</option>
+            <option value="قرض وبطاقة ائتمان">قرض وبطاقة ائتمان</option>
+            <option value="ادخار">ادخار</option>
+            <option value="أخرى">أخرى</option>
+          </select>
+
+          <!-- ترتيب الالتزامات -->
+          <select
+            id="sortObligationsSelect"
+            aria-label="ترتيب الالتزامات"
+            class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-navy-850 border border-slate-200 dark:border-slate-700 text-sm font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 cursor-pointer"
+          >
+            <option value="default">ترتيب: غير المدفوع ثم الاستحقاق</option>
+            <option value="amountDesc">الأعلى مبلغاً أولاً</option>
+            <option value="amountAsc">الأقل مبلغاً أولاً</option>
+            <option value="dueAsc">الأقرب استحقاقاً (1 - 31)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- تبويبات حالة السداد -->
+      <div class="flex items-center gap-2 overflow-x-auto py-4">
+        <button data-status-filter="all" type="button" class="status-filter-btn px-4 py-2 rounded-xl text-sm font-bold bg-brand-600 text-white shadow-sm transition-all whitespace-nowrap cursor-pointer">
+          الكل
+        </button>
+        <button data-status-filter="unpaid" type="button" class="status-filter-btn px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 dark:bg-navy-850 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 transition-all whitespace-nowrap cursor-pointer">
+          غير مدفوع
+        </button>
+        <button data-status-filter="paid" type="button" class="status-filter-btn px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 dark:bg-navy-850 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 transition-all whitespace-nowrap cursor-pointer">
+          مدفوع
+        </button>
+        <button data-status-filter="urgent" type="button" class="status-filter-btn px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 dark:bg-navy-850 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 transition-all whitespace-nowrap cursor-pointer">
+          قريب الاستحقاق / متأخر
+        </button>
+      </div>
+
+      <!-- جدول الالتزامات في الشاشات المتوسطة والكبيرة -->
+      <div class="hidden md:block overflow-x-auto mt-1">
+        <table class="w-full text-right border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 dark:border-slate-800 text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-navy-850/60">
+              <th class="py-3.5 px-4 rounded-tr-xl">الالتزام</th>
+              <th class="py-3.5 px-4">الفئة</th>
+              <th class="py-3.5 px-4">يوم الاستحقاق</th>
+              <th class="py-3.5 px-4">المبلغ</th>
+              <th class="py-3.5 px-4">حالة السداد</th>
+              <th class="py-3.5 px-4 rounded-tl-xl text-center">الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="obligationsTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/80 text-sm sm:text-base"></tbody>
+        </table>
+      </div>
+
+      <!-- بطاقات الالتزامات في الجوال والشاشات الصغيرة -->
+      <div id="obligationsMobileList" class="grid grid-cols-1 sm:grid-cols-2 gap-4 md:hidden mt-1"></div>
+
+      <!-- حالة عدم وجود التزامات مطابقة -->
+      <div id="emptyObligationsState" class="hidden text-center py-12 px-4">
+        <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-navy-850 text-slate-400 flex items-center justify-center mx-auto mb-3">
+          <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <h3 class="font-heading font-bold text-base sm:text-lg text-slate-800 dark:text-slate-200">لا توجد التزامات مطابقة للبحث أو التصفية</h3>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">يمكنك إضافة التزام جديد أو تغيير خيارات التصفية الحالية.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- تذييل الصفحة -->
+  <footer class="max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-6 text-center text-xs sm:text-sm text-slate-500 dark:text-slate-400 border-t border-slate-200/70 dark:border-slate-800/70 mt-8 space-y-1.5">
+    <p class="font-semibold text-slate-700 dark:text-slate-300">جميع الحقوق محفوظة لـ نايف الغامدي - ابو روز (C) 2026</p>
+  </footer>
+
+  <!-- نافذة إضافة / تعديل التزام (Modal) -->
+  <div id="obligationModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
+    <div class="animate-modal w-full max-w-lg rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+        <h3 id="obligationModalTitle" class="font-heading text-lg sm:text-xl font-bold text-slate-900 dark:text-white">إضافة التزام شهري جديد</h3>
+        <button id="closeObligationModalBtn" type="button" class="w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="obligationForm" class="p-6 space-y-4">
+        <input type="hidden" id="editingObligationId" />
+
+        <div>
+          <label for="oblNameInput" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            اسم الالتزام <span class="text-rose-500">*</span>
+          </label>
+          <input
+            id="oblNameInput"
+            type="text"
+            required
+            placeholder="مثال: إيجار الشقة، قسط السيارة، فاتورة الكهرباء"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-850 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="oblAmountInput" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              المبلغ (ر.س) <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="oblAmountInput"
+              type="number"
+              step="any"
+              min="0.01"
+              required
+              placeholder="0.00"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-850 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-bold num-tabular focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500"
+            />
+          </div>
+
+          <div>
+            <label for="oblCategoryInput" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              الفئة
+            </label>
+            <select
+              id="oblCategoryInput"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-850 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 cursor-pointer"
+            >
+              <option value="سكن وإيجار">سكن وإيجار</option>
+              <option value="سيارة وتمويل">سيارة وتمويل</option>
+              <option value="فواتير وخدمات">فواتير وخدمات</option>
+              <option value="اشتراكات">اشتراكات</option>
+              <option value="قرض وبطاقة ائتمان">قرض وبطاقة ائتمان</option>
+              <option value="ادخار">ادخار</option>
+              <option value="أخرى">أخرى</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="oblDueDayInput" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              يوم الاستحقاق من الشهر (1 - 31)
+            </label>
+            <input
+              id="oblDueDayInput"
+              type="number"
+              min="1"
+              max="31"
+              value="28"
+              required
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-850 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-bold num-tabular focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500"
+            />
+          </div>
+
+          <div>
+            <label for="oblPaidSelect" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              حالة السداد
+            </label>
+            <select
+              id="oblPaidSelect"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-850 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 cursor-pointer"
+            >
+              <option value="unpaid">غير مدفوع</option>
+              <option value="partial">مدفوع جزئياً</option>
+              <option value="paid">مدفوع بالكامل</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- حقل المبلغ المدفوع عند اختيار السداد الجزئي -->
+        <div id="partialPaidAmountWrap" class="hidden p-3.5 rounded-xl bg-sky-50/80 dark:bg-sky-950/30 border border-sky-200/80 dark:border-sky-800/60 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="oblPaidAmountInput" class="block text-sm font-semibold text-sky-900 dark:text-sky-200">
+              المبلغ المدفوع حتى الآن (ر.س) <span class="text-rose-500">*</span>
+            </label>
+            <span id="partialRemainingHint" class="text-xs font-bold text-sky-700 dark:text-sky-300 num-tabular"></span>
+          </div>
+          <input
+            id="oblPaidAmountInput"
+            type="number"
+            step="any"
+            min="0.01"
+            placeholder="مثال: 500"
+            class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-navy-900 border border-sky-300 dark:border-sky-700 text-slate-900 dark:text-white font-bold num-tabular focus:outline-none focus:ring-2 focus:ring-sky-500/40"
+          />
+        </div>
+
+        <div>
+          <label for="oblNotesInput" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            ملاحظات إضافية (اختياري)
+          </label>
+          <textarea
+            id="oblNotesInput"
+            rows="2"
+            placeholder="مثال: قسط رقم 8 من 24، أو خصم تلقائي من الحساب..."
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-navy-850 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500"
+          ></textarea>
+        </div>
+
+        <div class="flex items-center justify-between gap-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <!-- زر إلغاء التعديل يظهر بوضوح أثناء تعديل التزام قائم -->
+          <button id="cancelEditModeBtn" type="button" class="hidden px-4 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 font-semibold text-sm cursor-pointer">
+            إلغاء التعديل
+          </button>
+
+          <div class="flex items-center gap-2.5 mr-auto">
+            <button id="cancelObligationModalBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-850 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-sm cursor-pointer">
+              إغلاق
+            </button>
+            <button id="submitObligationBtn" type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md shadow-brand-600/20 cursor-pointer transition-all">
+              حفظ الالتزام
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة إدارة البيانات والنسخ الاحتياطي (Modal) -->
+  <div id="dataModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
+    <div class="animate-modal w-full max-w-lg rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+        <h3 class="font-heading text-lg sm:text-xl font-bold text-slate-900 dark:text-white">إدارة البيانات والنسخ الاحتياطي</h3>
+        <button id="closeDataModalBtn" type="button" class="w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-navy-850 border border-slate-200/80 dark:border-slate-800">
+          <h4 class="font-heading font-bold text-sm text-slate-900 dark:text-white">نسخة احتياطية واستعادة (JSON)</h4>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">صدّر بياناتك للاحتفاظ بها أو استورد نسخة احتياطية سابقة.</p>
+          <div class="flex flex-wrap items-center gap-2.5 mt-3">
+            <button id="exportJsonBtn" type="button" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold cursor-pointer">
+              تصدير JSON
+            </button>
+            <label for="importJsonInput" class="px-4 py-2 rounded-xl bg-white dark:bg-navy-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold cursor-pointer">
+              استيراد JSON
+            </label>
+            <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-navy-850 border border-slate-200/80 dark:border-slate-800">
+          <h4 class="font-heading font-bold text-sm text-slate-900 dark:text-white">بيانات تجريبية جاهزة</h4>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">تحميل مجموعة التزامات وراتب تجريبية لاختبار المؤشرات والرسوم البيانية.</p>
+          <button id="loadDemoDataBtn" type="button" class="mt-3 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold cursor-pointer">
+            تحميل البيانات التجريبية
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة سداد سريع للدفعات الكاملة والجزئية (Modal) -->
+  <div id="quickPayModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
+    <div class="animate-modal w-full max-w-md rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+        <div>
+          <h3 class="font-heading text-lg font-bold text-slate-900 dark:text-white">سداد سريع للالتزام</h3>
+          <p id="quickPayObligationName" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+        </div>
+        <button id="closeQuickPayModalBtn" type="button" class="w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="quickPayForm" class="p-6 space-y-4">
+        <input type="hidden" id="quickPayObligationId" />
+
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-navy-850 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-sm">
+          <span class="text-slate-600 dark:text-slate-300">المتبقي الحالي للسداد:</span>
+          <span id="quickPayRemainingLabel" class="font-heading font-extrabold text-amberGold-600 dark:text-amberGold-400 num-tabular">0.00 ر.س</span>
+        </div>
+
+        <!-- أزرار سريعة للنسب -->
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-quick-pct="0.25" class="quick-pct-btn py-2 px-2.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-navy-850 hover:bg-sky-50 dark:hover:bg-sky-950/50 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 cursor-pointer">
+            سداد 25%
+          </button>
+          <button type="button" data-quick-pct="0.5" class="quick-pct-btn py-2 px-2.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-navy-850 hover:bg-sky-50 dark:hover:bg-sky-950/50 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 cursor-pointer">
+            سداد 50%
+          </button>
+          <button type="button" data-quick-pct="1" class="quick-pct-btn py-2 px-2.5 rounded-xl text-xs font-bold bg-brand-50 dark:bg-brand-950/50 hover:bg-brand-100 dark:hover:bg-brand-900/60 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-800 cursor-pointer">
+            سداد كامل المتبقي
+          </button>
+        </div>
+
+        <div>
+          <label for="quickPayAmountInput" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            مبلغ الدفعة المضافة الآن (ر.س)
+          </label>
+          <input
+            id="quickPayAmountInput"
+            type="number"
+            step="any"
+            min="0.01"
+            required
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-850 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-bold num-tabular focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500"
+          />
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <button type="button" id="cancelQuickPayBtn" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-navy-850 text-slate-700 dark:text-slate-300 text-sm font-semibold cursor-pointer">
+            إلغاء
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-md shadow-brand-600/20 cursor-pointer">
+            تأكيد الدفعة
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة تأكيد مخصصة داخل الصفحة (بديل آمن لـ confirm) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
+    <div class="animate-modal w-full max-w-md rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4">
+      <h3 id="confirmModalTitle" class="font-heading text-lg font-bold text-slate-900 dark:text-white">تأكيد الإجراء</h3>
+      <p id="confirmModalMessage" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button id="confirmCancelBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-navy-850 text-slate-700 dark:text-slate-300 text-sm font-semibold cursor-pointer">
+          إلغاء
+        </button>
+        <button id="confirmOkBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold cursor-pointer">
+          تأكيد
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * تطبيق "مُدبّر المالي" لإدارة الراتب والالتزامات المالية الشهرية
+     * بنية منظمة: الحالة (State)، التخزين (LocalStorage)، الرسوم (Chart.js)، والواجهة (DOM)
+     * =========================================================================
+     */
+
+    const STORAGE_KEY = 'mudabbir_financial_state_v1';
+    const USERS_STORAGE_KEY = 'mudabbir_users_registry_v1';
+    const SESSION_STORAGE_KEY = 'mudabbir_active_session_v1';
+    const THEME_KEY = 'mudabbir_theme_v1';
+
+    // ألوان الفئات للشارات والرسوم البيانية
+    const CATEGORY_COLORS = {
+      'سكن وإيجار': '#10b981',
+      'سيارة وتمويل': '#3b82f6',
+      'فواتير وخدمات': '#f59e0b',
+      'اشتراكات': '#8b5cf6',
+      'قرض وبطاقة ائتمان': '#ef4444',
+      'ادخار': '#06b6d4',
+      'أخرى': '#64748b'
+    };
+
+    // حالة افتراضية فارغة لحساب جديد خاص بكل عميل
+    function getEmptyUserState() {
+      return {
+        baseSalary: 0,
+        bonusSalary: 0,
+        alertThreshold: 50,
+        allocation: {
+          needs: 50,
+          wants: 30,
+          savings: 20
+        },
+        obligations: []
+      };
+    }
+
+    // بيانات تجريبية جاهزة لاختبار المؤشرات والرسوم البيانية
+    function getDefaultDemoState() {
+      return {
+        baseSalary: 14500,
+        bonusSalary: 1500,
+        alertThreshold: 50,
+        allocation: {
+          needs: 50,
+          wants: 30,
+          savings: 20
+        },
+        obligations: [
+          {
+            id: 'demo-1',
+            name: 'إيجار السكن الشهري',
+            amount: 3200,
+            paidAmount: 3200,
+            category: 'سكن وإيجار',
+            dueDay: 1,
+            paid: true,
+            notes: 'دفعة شهرية منتظمة'
+          },
+          {
+            id: 'demo-2',
+            name: 'قسط السيارة الشهري',
+            amount: 1850,
+            paidAmount: 900,
+            category: 'سيارة وتمويل',
+            dueDay: 28,
+            paid: false,
+            notes: 'قسط رقم 11 من 48'
+          },
+          {
+            id: 'demo-3',
+            name: 'فواتير الكهرباء والاتصالات',
+            amount: 650,
+            paidAmount: 0,
+            category: 'فواتير وخدمات',
+            dueDay: 15,
+            paid: false,
+            notes: 'فاتورة موحدة'
+          },
+          {
+            id: 'demo-4',
+            name: 'ادخار الطوارئ الشهري',
+            amount: 1500,
+            paidAmount: 1500,
+            category: 'ادخار',
+            dueDay: 2,
+            paid: true,
+            notes: 'تحويل تلقائي لحساب الادخار'
+          }
+        ]
+      };
+    }
+
+    // دوال إدارة الحسابات وعزل بيانات كل عميل
+    function normalizeEmail(email = '') {
+      return String(email).trim().toLowerCase();
+    }
+
+    function hashPasswordSimple(password = '') {
+      let hash = 2166136261;
+      for (let i = 0; i < password.length; i++) {
+        hash ^= password.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      return `h_${(hash >>> 0).toString(16)}`;
+    }
+
+    function loadUsersRegistry() {
+      try {
+        const raw = localStorage.getItem(USERS_STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (err) {
+        console.error('خطأ في قراءة سجل المستخدمين:', err);
+        return [];
+      }
+    }
+
+    function saveUsersRegistry(users) {
+      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
+    }
+
+    function getUserStorageKey(userId) {
+      return `${STORAGE_KEY}_user_${userId}`;
+    }
+
+    function getActiveUser() {
+      try {
+        const raw = sessionStorage.getItem(SESSION_STORAGE_KEY);
+        if (!raw) return null;
+        const session = JSON.parse(raw);
+        if (!session || !session.id) return null;
+        const users = loadUsersRegistry();
+        const found = users.find(u => u.id === session.id);
+        return found || null;
+      } catch (err) {
+        console.error('خطأ في قراءة جلسة المستخدم:', err);
+        return null;
+      }
+    }
+
+    function setActiveSession(user) {
+      if (!user) {
+        sessionStorage.removeItem(SESSION_STORAGE_KEY);
+        return;
+      }
+      sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
+        id: user.id,
+        name: user.name,
+        email: user.email
+      }));
+    }
+
+    // حالة التطبيق الحالية (مرتبطة بحساب المستخدم النشط فقط)
+    let currentUser = null;
+    let authMode = 'login'; // 'login' | 'register'
+    let state = getEmptyUserState();
+    let activeStatusFilter = 'all';
+    let activeCategoryFilter = 'all';
+    let activeSortOrder = 'default';
+    let searchQuery = '';
+    let categoryChartInstance = null;
+    let salaryChartInstance = null;
+    let confirmResolver = null;
+
+    // تحديث واجهة شريط المستخدم وبوابة الدخول/لوحة التحكم
+    function updateAuthVisibilityUI() {
+      const authGate = document.getElementById('authGateSection');
+      const dashboardMain = document.getElementById('dashboardMain');
+      const userBar = document.getElementById('activeUserBar');
+      const addBtn = document.getElementById('openAddModalBtn');
+      const dataBtn = document.getElementById('openDataModalBtn');
+
+      if (currentUser) {
+        authGate.classList.add('hidden');
+        dashboardMain.classList.remove('hidden');
+        userBar.classList.remove('hidden');
+        userBar.classList.add('flex');
+        addBtn.classList.remove('hidden');
+        dataBtn.classList.remove('hidden');
+        document.getElementById('activeUserNameLabel').textContent = currentUser.name;
+        document.getElementById('activeUserEmailLabel').textContent = currentUser.email;
+      } else {
+        authGate.classList.remove('hidden');
+        dashboardMain.classList.add('hidden');
+        userBar.classList.add('hidden');
+        userBar.classList.remove('flex');
+        addBtn.classList.add('hidden');
+        dataBtn.classList.add('hidden');
+        if (categoryChartInstance) {
+          categoryChartInstance.destroy();
+          categoryChartInstance = null;
+        }
+        if (salaryChartInstance) {
+          salaryChartInstance.destroy();
+          salaryChartInstance = null;
+        }
+      }
+    }
+
+    function switchAuthMode(mode) {
+      authMode = mode;
+      const tabLogin = document.getElementById('tabLoginBtn');
+      const tabRegister = document.getElementById('tabRegisterBtn');
+      const nameGroup = document.getElementById('registerNameGroup');
+      const submitBtn = document.getElementById('authSubmitBtn');
+      const errBox = document.getElementById('authErrorBox');
+
+      errBox.classList.add('hidden');
+      errBox.textContent = '';
+
+      if (mode === 'register') {
+        tabRegister.className = 'py-2.5 px-3 rounded-xl text-sm font-bold bg-brand-600 text-white shadow-sm transition-all cursor-pointer';
+        tabLogin.className = 'py-2.5 px-3 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer';
+        nameGroup.classList.remove('hidden');
+        submitBtn.textContent = 'إنشاء حساب وحفظ الخصوصية';
+      } else {
+        tabLogin.className = 'py-2.5 px-3 rounded-xl text-sm font-bold bg-brand-600 text-white shadow-sm transition-all cursor-pointer';
+        tabRegister.className = 'py-2.5 px-3 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer';
+        nameGroup.classList.add('hidden');
+        submitBtn.textContent = 'دخول إلى حسابي';
+      }
+    }
+
+    function showAuthError(message) {
+      const errBox = document.getElementById('authErrorBox');
+      errBox.textContent = message;
+      errBox.classList.remove('hidden');
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = normalizeEmail(document.getElementById('authEmailInput').value);
+      const password = document.getElementById('authPasswordInput').value || '';
+      const fullName = (document.getElementById('authFullNameInput').value || '').trim();
+
+      if (!email || !email.includes('@')) {
+        showAuthError('يرجى إدخال بريد إلكتروني صحيح.');
+        return;
+      }
+      if (password.length < 6) {
+        showAuthError('يجب أن تتكون كلمة المرور من 6 أحرف أو أكثر.');
+        return;
+      }
+
+      const users = loadUsersRegistry();
+      const hashed = hashPasswordSimple(password);
+
+      if (authMode === 'register') {
+        if (!fullName) {
+          showAuthError('يرجى إدخال الاسم الكامل لإنشاء الحساب.');
+          return;
+        }
+        const exists = users.some(u => normalizeEmail(u.email) === email);
+        if (exists) {
+          showAuthError('هذا البريد الإلكتروني مسجل مسبقاً. يرجى تسجيل الدخول أو استخدام بريد آخر.');
+          return;
+        }
+
+        const newUser = {
+          id: 'usr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          name: fullName,
+          email,
+          passwordHash: hashed,
+          createdAt: new Date().toISOString()
+        };
+
+        users.push(newUser);
+        saveUsersRegistry(users);
+
+        // تهيئة مساحة بيانات خاصة ومستقلة تماماً لهذا المستخدم
+        const freshState = getEmptyUserState();
+        localStorage.setItem(getUserStorageKey(newUser.id), JSON.stringify(freshState));
+
+        currentUser = newUser;
+        setActiveSession(newUser);
+        state = loadState();
+        document.getElementById('authForm').reset();
+        updateAuthVisibilityUI();
+        renderAll();
+        showToast(`مرحباً ${newUser.name}! تم إنشاء حسابك الخاص وتأمين خصوصية بياناتك.`, 'success');
+      } else {
+        const user = users.find(u => normalizeEmail(u.email) === email && u.passwordHash === hashed);
+        if (!user) {
+          showAuthError('البريد الإلكتروني أو كلمة المرور غير صحيحة.');
+          return;
+        }
+
+        currentUser = user;
+        setActiveSession(user);
+        state = loadState();
+        document.getElementById('authForm').reset();
+        updateAuthVisibilityUI();
+        renderAll();
+        showToast(`أهلاً بك مجدداً يا ${user.name}.`, 'success');
+      }
+    }
+
+    function logoutCurrentUser() {
+      currentUser = null;
+      setActiveSession(null);
+      state = getEmptyUserState();
+      switchAuthMode('login');
+      updateAuthVisibilityUI();
+      showToast('تم تسجيل الخروج وحماية بياناتك بنجاح.', 'success');
+    }
+
+    /**
+     * تطبيع وحساب المبلغ المدفوع فعلياً لأي التزام لدعم الحالات الثلاث:
+     * (مدفوع بالكامل / مدفوع جزئياً / غير مدفوع) دون فقدان أي بيانات سابقة.
+     */
+    function normalizeObligationPayment(item) {
+      const total = Math.max(0, Number(item.amount) || 0);
+      let paidAmt = Number(item.paidAmount);
+
+      if (Number.isNaN(paidAmt) || paidAmt < 0) {
+        paidAmt = item.paid ? total : 0;
+      }
+
+      if (item.paid === true && paidAmt === 0 && total > 0) {
+        paidAmt = total;
+      }
+
+      paidAmt = Math.min(total, Math.max(0, paidAmt));
+      const isFullyPaid = total > 0 ? paidAmt >= total : Boolean(item.paid);
+      const isPartial = !isFullyPaid && paidAmt > 0;
+      const remainingToPay = Math.max(0, total - paidAmt);
+
+      let statusKey = 'unpaid';
+      let statusLabel = 'غير مدفوع';
+      if (isFullyPaid) {
+        statusKey = 'paid';
+        statusLabel = 'مدفوع';
+      } else if (isPartial) {
+        statusKey = 'partial';
+        statusLabel = `جزئي (${formatSAR(paidAmt, false)} / ${formatSAR(total, false)})`;
+      }
+
+      return {
+        total,
+        paidAmt,
+        remainingToPay,
+        isFullyPaid,
+        isPartial,
+        statusKey,
+        statusLabel
+      };
+    }
+
+    // تحميل الحالة الخاصة بالمستخدم الحالي فقط مع معالجة الأخطاء
+    function loadState() {
+      if (!currentUser) {
+        return getEmptyUserState();
+      }
+      try {
+        const userKey = getUserStorageKey(currentUser.id);
+        const raw = localStorage.getItem(userKey);
+        if (!raw) {
+          const emptyState = getEmptyUserState();
+          localStorage.setItem(userKey, JSON.stringify(emptyState));
+          return emptyState;
+        }
+        const parsed = JSON.parse(raw);
+        const obligationsList = Array.isArray(parsed.obligations)
+          ? parsed.obligations.map((item, idx) => {
+              const amount = Math.max(0, Number(item.amount) || 0);
+              const normalized = normalizeObligationPayment({ ...item, amount });
+              return {
+                id: item.id || `obl-${Date.now()}-${idx}`,
+                name: String(item.name || 'التزام بدون اسم'),
+                amount,
+                paidAmount: normalized.paidAmt,
+                category: item.category || 'أخرى',
+                dueDay: Math.min(31, Math.max(1, Number(item.dueDay) || 1)),
+                paid: normalized.isFullyPaid,
+                notes: String(item.notes || '')
+              };
+            })
+          : [];
+
+        return {
+          baseSalary: Math.max(0, Number(parsed.baseSalary) || 0),
+          bonusSalary: Math.max(0, Number(parsed.bonusSalary) || 0),
+          alertThreshold: Math.min(95, Math.max(10, Number(parsed.alertThreshold) || 50)),
+          allocation: {
+            needs: Math.min(100, Math.max(0, Number(parsed.allocation?.needs ?? 50))),
+            wants: Math.min(100, Math.max(0, Number(parsed.allocation?.wants ?? 30))),
+            savings: Math.min(100, Math.max(0, Number(parsed.allocation?.savings ?? 20)))
+          },
+          obligations: obligationsList
+        };
+      } catch (err) {
+        console.error('خطأ أثناء قراءة البيانات من LocalStorage:', err);
+        return getEmptyUserState();
+      }
+    }
+
+    // حفظ الحالة تلقائياً في مساحة المستخدم الحالية فقط
+    function saveState() {
+      if (!currentUser) return;
+      try {
+        localStorage.setItem(getUserStorageKey(currentUser.id), JSON.stringify(state));
+      } catch (err) {
+        console.error('خطأ أثناء حفظ البيانات:', err);
+        showToast('تعذر حفظ البيانات محلياً، تحقق من مساحة التخزين.', 'error');
+      }
+    }
+
+    // تهيئة الوضع الليلي والنهاري
+    function initTheme() {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      const htmlEl = document.documentElement;
+      if (savedTheme === 'light') {
+        htmlEl.classList.remove('dark');
+      } else {
+        // الوضع الليلي افتراضي أو حسب المحفوظ
+        htmlEl.classList.add('dark');
+        if (!savedTheme) localStorage.setItem(THEME_KEY, 'dark');
+      }
+    }
+
+    function toggleTheme() {
+      const htmlEl = document.documentElement;
+      const isDark = htmlEl.classList.toggle('dark');
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      renderCharts();
+    }
+
+    // تنسيق المبالغ بالريال السعودي
+    function formatSAR(amount, showCurrency = true) {
+      const num = Number(amount) || 0;
+      const formatted = num.toLocaleString('ar-SA', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+      return showCurrency ? `${formatted} ر.س` : formatted;
+    }
+
+    // عرض إشعار عائم أنيق
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+
+      const styles = {
+        success: 'bg-emerald-900/95 text-emerald-50 border-emerald-500/50',
+        warning: 'bg-amber-950/95 text-amber-50 border-amber-500/50',
+        error: 'bg-rose-950/95 text-rose-50 border-rose-500/50'
+      };
+
+      toast.className = `pointer-events-auto animate-modal px-4 py-3 rounded-xl border shadow-xl text-sm font-semibold flex items-center justify-between gap-3 ${styles[type] || styles.success}`;
+      toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 3200);
+    }
+
+    // حماية النصوص من XSS
+    function escapeHTML(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // نافذة تأكيد مخصصة تعيد Promise<boolean>
+    function openConfirmModal(title, message) {
+      return new Promise((resolve) => {
+        confirmResolver = resolve;
+        document.getElementById('confirmModalTitle').textContent = title;
+        document.getElementById('confirmModalMessage').textContent = message;
+        const modal = document.getElementById('confirmModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+    }
+
+    function closeConfirmModal(result) {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      if (confirmResolver) {
+        confirmResolver(result);
+        confirmResolver = null;
+      }
+    }
+
+    // تحديد حالة الاستحقاق بناءً على يوم الشهر الحالي
+    function getDueStatus(dueDay, isPaid) {
+      if (isPaid) {
+        return { key: 'paid', label: 'مسدد', urgent: false };
+      }
+      const todayDay = new Date().getDate();
+      const dayNum = Math.min(31, Math.max(1, Number(dueDay) || 1));
+      if (dayNum < todayDay) {
+        return { key: 'overdue', label: `متأخر (يوم ${dayNum})`, urgent: true };
+      }
+      if (dayNum - todayDay <= 3) {
+        return { key: 'soon', label: `قريب (يوم ${dayNum})`, urgent: true };
+      }
+      return { key: 'upcoming', label: `يوم ${dayNum} من الشهر`, urgent: false };
+    }
+
+    // حساب الإحصائيات المالية الكلية بدقة مع دعم السداد الجزئي
+    function calculateFinancialSummary() {
+      const totalIncome = (Number(state.baseSalary) || 0) + (Number(state.bonusSalary) || 0);
+      const totalObligations = state.obligations.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+      const remainingSalary = totalIncome - totalObligations;
+      const obligationRatio = totalIncome > 0 ? (totalObligations / totalIncome) * 100 : 0;
+
+      let paidAmount = 0;
+      let unpaidAmount = 0;
+      let fullyPaidCount = 0;
+      let incompleteCount = 0;
+
+      state.obligations.forEach(item => {
+        const payInfo = normalizeObligationPayment(item);
+        paidAmount += payInfo.paidAmt;
+        unpaidAmount += payInfo.remainingToPay;
+        if (payInfo.isFullyPaid) {
+          fullyPaidCount += 1;
+        } else {
+          incompleteCount += 1;
+        }
+      });
+
+      const paidRatio = totalObligations > 0 ? (paidAmount / totalObligations) * 100 : 0;
+
+      // حساب مؤشر الصحة المالية (0 - 100) بناءً على نسبة الالتزامات ووجود فائض والالتزام بالسداد
+      let healthScore = 100;
+      if (totalIncome <= 0 && totalObligations > 0) {
+        healthScore = 20;
+      } else if (totalIncome > 0) {
+        if (obligationRatio > 50) {
+          healthScore -= Math.min(55, (obligationRatio - 50) * 1.1);
+        } else if (obligationRatio > 35) {
+          healthScore -= (obligationRatio - 35) * 0.6;
+        }
+        if (remainingSalary < 0) {
+          healthScore -= 25;
+        }
+        if (totalObligations > 0 && paidRatio < 40) {
+          healthScore -= 10;
+        }
+      }
+      healthScore = Math.max(5, Math.min(100, Math.round(healthScore)));
+
+      return {
+        totalIncome,
+        totalObligations,
+        remainingSalary,
+        obligationRatio,
+        paidAmount,
+        unpaidAmount,
+        paidCount: fullyPaidCount,
+        unpaidCount: incompleteCount,
+        paidRatio,
+        healthScore
+      };
+    }
+
+    // تحديث الواجهة بالكامل
+    function renderAll() {
+      renderMonthBadge();
+      if (!currentUser) {
+        updateAuthVisibilityUI();
+        return;
+      }
+      updateAuthVisibilityUI();
+      const summary = calculateFinancialSummary();
+      renderSummaryCards(summary);
+      renderSmartAlert(summary);
+      renderSalaryFormAndAllocation(summary.totalIncome);
+      renderPaymentSummary(summary);
+      renderObligationsList();
+      renderCharts(summary);
+    }
+
+    // عرض اسم الشهر والسنة الحالية بالعربية
+    function renderMonthBadge() {
+      try {
+        const now = new Date();
+        const formatter = new Intl.DateTimeFormat('ar-SA', { month: 'long', year: 'numeric' });
+        document.getElementById('currentMonthBadge').textContent = formatter.format(now);
+      } catch {
+        document.getElementById('currentMonthBadge').textContent = 'الالتزامات الشهرية';
+      }
+    }
+
+    // تحديث بطاقات الملخص المالي الأربعة
+    function renderSummaryCards(summary) {
+      document.getElementById('totalIncomeDisplay').innerHTML =
+        `${formatSAR(summary.totalIncome, false)} <span class="text-sm sm:text-base font-bold text-slate-500 dark:text-slate-400">ر.س</span>`;
+
+      document.getElementById('incomeBreakdownText').textContent =
+        `أساسي: ${formatSAR(state.baseSalary, false)} • إضافي: ${formatSAR(state.bonusSalary, false)} ر.س`;
+
+      document.getElementById('totalObligationsDisplay').innerHTML =
+        `${formatSAR(summary.totalObligations, false)} <span class="text-sm sm:text-base font-bold text-slate-500 dark:text-slate-400">ر.س</span>`;
+
+      document.getElementById('obligationsCountText').textContent =
+        `${state.obligations.length} التزام شهري مسجل`;
+
+      const remainingEl = document.getElementById('remainingSalaryDisplay');
+      const remainingStatusEl = document.getElementById('remainingStatusText');
+      remainingEl.innerHTML =
+        `${formatSAR(summary.remainingSalary, false)} <span class="text-sm sm:text-base font-bold text-slate-500 dark:text-slate-400">ر.س</span>`;
+
+      if (summary.remainingSalary < 0) {
+        remainingEl.className = 'font-heading text-2xl sm:text-3xl 3xl:text-4xl font-extrabold text-rose-600 dark:text-rose-400 num-tabular';
+        remainingStatusEl.textContent = 'عجز! الالتزامات تتجاوز إجمالي الدخل الشهري';
+        remainingStatusEl.className = 'text-xs sm:text-sm font-semibold text-rose-600 dark:text-rose-400 mt-1.5';
+      } else {
+        remainingEl.className = 'font-heading text-2xl sm:text-3xl 3xl:text-4xl font-extrabold text-brand-600 dark:text-brand-400 num-tabular';
+        remainingStatusEl.textContent = 'فائض متاح للادخار والمصاريف المعيشية';
+        remainingStatusEl.className = 'text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5';
+      }
+
+      const ratioText = summary.totalIncome > 0 ? `${summary.obligationRatio.toFixed(1)}%` : '0.0%';
+      const ratioRounded = summary.totalIncome > 0 ? `${Math.round(summary.obligationRatio)}%` : '0%';
+      document.getElementById('obligationRatioDisplay').textContent = ratioText;
+      const ratioBadgeEl = document.getElementById('obligationRatioBadge');
+      if (ratioBadgeEl) ratioBadgeEl.textContent = ratioRounded;
+      document.getElementById('safeThresholdLabel').textContent = `${state.alertThreshold}%`;
+
+      const barEl = document.getElementById('obligationProgressBar');
+      const clampedWidth = Math.min(100, Math.max(0, summary.obligationRatio));
+      barEl.style.width = `${clampedWidth}%`;
+
+      if (summary.obligationRatio > 70 || summary.remainingSalary < 0) {
+        barEl.className = 'h-full rounded-full bg-rose-500 transition-all duration-500';
+      } else if (summary.obligationRatio >= state.alertThreshold) {
+        barEl.className = 'h-full rounded-full bg-amberGold-500 transition-all duration-500';
+      } else {
+        barEl.className = 'h-full rounded-full bg-brand-500 transition-all duration-500';
+      }
+
+      // تحديث مؤشر الصحة المالية التفاعلي
+      const scoreEl = document.getElementById('financialHealthScoreText');
+      if (scoreEl) {
+        let scoreLabel = 'ممتازة';
+        let scoreColor = 'text-brand-600 dark:text-brand-400';
+        if (summary.healthScore < 50) {
+          scoreLabel = 'تحتاج مراجعة';
+          scoreColor = 'text-rose-600 dark:text-rose-400';
+        } else if (summary.healthScore < 75) {
+          scoreLabel = 'متوسطة';
+          scoreColor = 'text-amberGold-600 dark:text-amberGold-400';
+        }
+        scoreEl.className = `font-heading font-extrabold ${scoreColor} num-tabular`;
+        scoreEl.textContent = `${summary.healthScore} / 100 (${scoreLabel})`;
+      }
+    }
+
+    // تحديث شريط التنبيه الذكي لنسبة الالتزامات الشهرية
+    function renderSmartAlert(summary) {
+      const banner = document.getElementById('smartAlertBanner');
+      if (!banner) return;
+
+      const titleEl = document.getElementById('smartAlertTitle');
+      const msgEl = document.getElementById('smartAlertMessage');
+      const badgeEl = document.getElementById('smartAlertBadge');
+      const iconWrap = document.getElementById('smartAlertIconWrap');
+
+      if (summary.totalIncome > 0 && summary.obligationRatio >= state.alertThreshold) {
+        banner.classList.remove('hidden');
+        const isDanger = summary.obligationRatio > 70 || summary.remainingSalary < 0;
+
+        banner.className = isDanger
+          ? 'rounded-2xl p-4 sm:p-5 border transition-all duration-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-rose-50/90 dark:bg-rose-950/35 border-rose-200 dark:border-rose-800/70 text-rose-900 dark:text-rose-100'
+          : 'rounded-2xl p-4 sm:p-5 border transition-all duration-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-amber-50/90 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/70 text-amber-900 dark:text-amber-100';
+
+        iconWrap.className = isDanger
+          ? 'w-11 h-11 rounded-xl flex items-center justify-center shrink-0 bg-rose-100 dark:bg-rose-900/60 text-rose-600 dark:text-rose-300'
+          : 'w-11 h-11 rounded-xl flex items-center justify-center shrink-0 bg-amber-100 dark:bg-amber-900/60 text-amber-600 dark:text-amber-300';
+
+        badgeEl.className = isDanger
+          ? 'px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-rose-600 text-white num-tabular'
+          : 'px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-amber-500 text-white num-tabular';
+
+        titleEl.textContent = isDanger
+          ? 'تحذير: ضغط مرتفع على الدخل الشهري'
+          : 'تنبيه: تجاوز الحد المحدد لنسبة الالتزامات';
+
+        msgEl.textContent = `نسبة الالتزامات الحالية (${summary.obligationRatio.toFixed(1)}%) وصلت أو تجاوزت الحد المحدد (${state.alertThreshold}%).`;
+        badgeEl.textContent = `${summary.obligationRatio.toFixed(1)}% من الدخل`;
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    // مزامنة حقول الراتب والتقسيم الذكي
+    function renderSalaryFormAndAllocation(totalIncome) {
+      const baseInput = document.getElementById('baseSalaryInput');
+      const bonusInput = document.getElementById('bonusSalaryInput');
+      const rangeInput = document.getElementById('alertThresholdRange');
+      const needsInput = document.getElementById('allocNeedsInput');
+      const wantsInput = document.getElementById('allocWantsInput');
+      const savingsInput = document.getElementById('allocSavingsInput');
+
+      if (document.activeElement !== baseInput) baseInput.value = state.baseSalary || '';
+      if (document.activeElement !== bonusInput) bonusInput.value = state.bonusSalary || '';
+      if (document.activeElement !== rangeInput) rangeInput.value = state.alertThreshold;
+      if (document.activeElement !== needsInput) needsInput.value = state.allocation.needs;
+      if (document.activeElement !== wantsInput) wantsInput.value = state.allocation.wants;
+      if (document.activeElement !== savingsInput) savingsInput.value = state.allocation.savings;
+
+      document.getElementById('alertThresholdValue').textContent = `${state.alertThreshold}%`;
+
+      const totalPct = (Number(state.allocation.needs) || 0) +
+        (Number(state.allocation.wants) || 0) +
+        (Number(state.allocation.savings) || 0);
+
+      const warnEl = document.getElementById('allocationTotalWarning');
+      if (totalPct === 100) {
+        warnEl.textContent = 'مجموع النسب: 100% (توزيع متوازن)';
+        warnEl.className = 'text-xs text-brand-600 dark:text-brand-400 font-semibold mt-0.5 num-tabular';
+      } else {
+        warnEl.textContent = `مجموع النسب الحالي: ${totalPct}% (الموصى به 100%)`;
+        warnEl.className = 'text-xs text-amberGold-600 dark:text-amberGold-400 font-semibold mt-0.5 num-tabular';
+      }
+
+      const needsAmt = (totalIncome * (Number(state.allocation.needs) || 0)) / 100;
+      const wantsAmt = (totalIncome * (Number(state.allocation.wants) || 0)) / 100;
+      const savingsAmt = (totalIncome * (Number(state.allocation.savings) || 0)) / 100;
+
+      document.getElementById('allocNeedsAmount').textContent = formatSAR(needsAmt);
+      document.getElementById('allocWantsAmount').textContent = formatSAR(wantsAmt);
+      document.getElementById('allocSavingsAmount').textContent = formatSAR(savingsAmt);
+    }
+
+    // تحديث ملخص السداد (المدفوع فعلياً مقابل المتبقي للدفع)
+    function renderPaymentSummary(summary) {
+      document.getElementById('paidAmountDisplay').textContent = formatSAR(summary.paidAmount);
+      document.getElementById('paidCountDisplay').textContent = `${summary.paidCount} التزام مكتمل السداد`;
+
+      document.getElementById('unpaidAmountDisplay').textContent = formatSAR(summary.unpaidAmount);
+      document.getElementById('unpaidCountDisplay').textContent = `${summary.unpaidCount} التزام متبقي أو جزئي`;
+
+      const pct = Math.round(summary.paidRatio);
+      document.getElementById('paidProgressPercentBadge').textContent = `تم سداد ${pct}%`;
+      document.getElementById('paidProgressBar').style.width = `${Math.min(100, Math.max(0, summary.paidRatio))}%`;
+    }
+
+    // تصفية وترتيب الالتزامات
+    function getFilteredObligations() {
+      return state.obligations
+        .filter(item => {
+          if (activeCategoryFilter !== 'all' && item.category !== activeCategoryFilter) {
+            return false;
+          }
+
+          const payInfo = normalizeObligationPayment(item);
+          const dueInfo = getDueStatus(item.dueDay, payInfo.isFullyPaid);
+
+          if (activeStatusFilter === 'paid' && !payInfo.isFullyPaid) return false;
+          if (activeStatusFilter === 'unpaid' && payInfo.isFullyPaid) return false;
+          if (activeStatusFilter === 'urgent' && !dueInfo.urgent) return false;
+
+          if (searchQuery.trim() !== '') {
+            const q = searchQuery.trim().toLowerCase();
+            const matchName = (item.name || '').toLowerCase().includes(q);
+            const matchNotes = (item.notes || '').toLowerCase().includes(q);
+            const matchCat = (item.category || '').toLowerCase().includes(q);
+            if (!matchName && !matchNotes && !matchCat) return false;
+          }
+
+          return true;
+        })
+        .sort((a, b) => {
+          if (activeSortOrder === 'amountDesc') {
+            return (Number(b.amount) || 0) - (Number(a.amount) || 0);
+          }
+          if (activeSortOrder === 'amountAsc') {
+            return (Number(a.amount) || 0) - (Number(b.amount) || 0);
+          }
+          if (activeSortOrder === 'dueAsc') {
+            return (Number(a.dueDay) || 1) - (Number(b.dueDay) || 1);
+          }
+
+          const payA = normalizeObligationPayment(a);
+          const payB = normalizeObligationPayment(b);
+          // غير المكتمل أولاً ثم حسب يوم الاستحقاق
+          if (payA.isFullyPaid !== payB.isFullyPaid) return payA.isFullyPaid ? 1 : -1;
+          return Number(a.dueDay) - Number(b.dueDay);
+        });
+    }
+
+    // رسم قائمة الالتزامات للجدول والجوال مع إظهار حالات السداد الثلاث وأزرار الإجراء السريع
+    function renderObligationsList() {
+      const filtered = getFilteredObligations();
+      const tbody = document.getElementById('obligationsTableBody');
+      const mobileList = document.getElementById('obligationsMobileList');
+      const emptyState = document.getElementById('emptyObligationsState');
+
+      document.getElementById('filteredCountBadge').textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        mobileList.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      tbody.innerHTML = filtered.map(item => {
+        const color = CATEGORY_COLORS[item.category] || '#64748b';
+        const payInfo = normalizeObligationPayment(item);
+        const due = getDueStatus(item.dueDay, payInfo.isFullyPaid);
+
+        const dueBadgeClass = payInfo.isFullyPaid
+          ? 'text-slate-500 dark:text-slate-400'
+          : due.urgent
+            ? 'text-rose-600 dark:text-rose-400 font-bold'
+            : 'text-slate-700 dark:text-slate-300';
+
+        let statusBtnClass = '';
+        let statusIconAndText = '';
+        if (payInfo.statusKey === 'paid') {
+          statusBtnClass = 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800 dark:bg-emerald-900/60 dark:hover:bg-emerald-900 dark:text-emerald-300 border border-emerald-300/60 dark:border-emerald-700/60';
+          statusIconAndText = `<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg> مدفوع`;
+        } else if (payInfo.statusKey === 'partial') {
+          statusBtnClass = 'bg-sky-100 hover:bg-sky-200 text-sky-900 dark:bg-sky-900/50 dark:hover:bg-sky-900/80 dark:text-sky-300 border border-sky-300/70 dark:border-sky-700/60';
+          statusIconAndText = `<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg> مدفوع جزئياً`;
+        } else {
+          statusBtnClass = 'bg-amber-100 hover:bg-amber-200 text-amber-900 dark:bg-amber-900/50 dark:hover:bg-amber-900/80 dark:text-amber-300 border border-amber-300/60 dark:border-amber-700/60';
+          statusIconAndText = `<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg> غير مدفوع`;
+        }
+
+        return `
+          <tr class="hover:bg-slate-50/90 dark:hover:bg-navy-850/70 transition-colors ${payInfo.isFullyPaid ? 'opacity-80' : ''}">
+            <td class="py-4 px-4">
+              <div class="font-bold text-slate-900 dark:text-white ${payInfo.isFullyPaid ? 'line-through decoration-slate-400/70' : ''}">
+                ${escapeHTML(item.name)}
+              </div>
+              ${item.notes ? `<div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${escapeHTML(item.notes)}</div>` : ''}
+              ${payInfo.isPartial
+                ? `<div class="text-xs font-semibold text-sky-600 dark:text-sky-400 mt-1 num-tabular">مدفوع: ${formatSAR(payInfo.paidAmt)} • متبقي: ${formatSAR(payInfo.remainingToPay)}</div>`
+                : ''
+              }
+            </td>
+            <td class="py-4 px-4">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-navy-850 text-slate-700 dark:text-slate-200">
+                <span class="w-2 h-2 rounded-full" style="background-color: ${color}"></span>
+                ${escapeHTML(item.category)}
+              </span>
+            </td>
+            <td class="py-4 px-4 num-tabular text-sm ${dueBadgeClass}">
+              ${due.label}
+            </td>
+            <td class="py-4 px-4 font-heading font-extrabold text-slate-900 dark:text-white num-tabular whitespace-nowrap">
+              ${formatSAR(item.amount)}
+            </td>
+            <td class="py-4 px-4">
+              <button
+                type="button"
+                onclick="toggleObligationPaid('${item.id}')"
+                title="انقر لتبديل حالة السداد بسرعة"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${statusBtnClass}"
+              >
+                ${statusIconAndText}
+              </button>
+            </td>
+            <td class="py-4 px-4">
+              <div class="flex items-center justify-center gap-1.5">
+                ${!payInfo.isFullyPaid ? `
+                <button
+                  type="button"
+                  onclick="openQuickPayModal('${item.id}')"
+                  title="تسجيل دفعة سريعة أو جزئية"
+                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/60 transition-colors cursor-pointer"
+                >
+                  <span>دفعة</span>
+                </button>` : ''}
+                <button
+                  type="button"
+                  onclick="openEditObligationModal('${item.id}')"
+                  title="تعديل بيانات الالتزام"
+                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold text-sky-700 dark:text-sky-300 bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/50 dark:hover:bg-sky-900/60 transition-colors cursor-pointer"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
+                  <span>تعديل</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="deleteObligation('${item.id}')"
+                  title="حذف"
+                  class="p-2 rounded-xl text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors cursor-pointer"
+                >
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      mobileList.innerHTML = filtered.map(item => {
+        const color = CATEGORY_COLORS[item.category] || '#64748b';
+        const payInfo = normalizeObligationPayment(item);
+        const due = getDueStatus(item.dueDay, payInfo.isFullyPaid);
+
+        const borderHighlight = !payInfo.isFullyPaid && due.urgent
+          ? 'border-rose-300 dark:border-rose-800/80'
+          : 'border-slate-200/80 dark:border-slate-800';
+
+        let statusBtnClass = 'bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-300';
+        let statusText = 'غير مدفوع • سداد';
+        if (payInfo.statusKey === 'paid') {
+          statusBtnClass = 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300';
+          statusText = '✓ مدفوع بالكامل';
+        } else if (payInfo.statusKey === 'partial') {
+          statusBtnClass = 'bg-sky-100 text-sky-900 dark:bg-sky-900/50 dark:text-sky-300';
+          statusText = `مدفوع جزئياً (${formatSAR(payInfo.paidAmt, false)})`;
+        }
+
+        return `
+          <div class="rounded-2xl bg-slate-50/80 dark:bg-navy-850/90 border ${borderHighlight} p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <h4 class="font-heading font-bold text-base text-slate-900 dark:text-white ${payInfo.isFullyPaid ? 'line-through opacity-75' : ''}">
+                  ${escapeHTML(item.name)}
+                </h4>
+                <span class="font-heading font-extrabold text-base text-brand-700 dark:text-brand-400 num-tabular shrink-0">
+                  ${formatSAR(item.amount)}
+                </span>
+              </div>
+
+              <div class="flex items-center flex-wrap gap-2 mt-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs font-bold bg-white dark:bg-navy-900 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700">
+                  <span class="w-2 h-2 rounded-full" style="background-color: ${color}"></span>
+                  ${escapeHTML(item.category)}
+                </span>
+                <span class="text-xs num-tabular ${!payInfo.isFullyPaid && due.urgent ? 'text-rose-600 dark:text-rose-400 font-bold' : 'text-slate-500 dark:text-slate-400'}">
+                  ${due.label}
+                </span>
+              </div>
+
+              ${payInfo.isPartial
+                ? `<div class="text-xs font-semibold text-sky-600 dark:text-sky-400 mt-1.5 num-tabular">المتبقي للسداد: ${formatSAR(payInfo.remainingToPay)}</div>`
+                : ''
+              }
+              ${item.notes ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">${escapeHTML(item.notes)}</p>` : ''}
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-200/70 dark:border-slate-800">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button
+                  type="button"
+                  onclick="toggleObligationPaid('${item.id}')"
+                  class="px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${statusBtnClass}"
+                >
+                  ${statusText}
+                </button>
+                ${!payInfo.isFullyPaid ? `
+                <button
+                  type="button"
+                  onclick="openQuickPayModal('${item.id}')"
+                  class="px-2.5 py-1.5 rounded-xl text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 cursor-pointer"
+                >
+                  + دفعة
+                </button>` : ''}
+              </div>
+
+              <div class="flex items-center gap-1">
+                <button
+                  type="button"
+                  onclick="openEditObligationModal('${item.id}')"
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/40 hover:bg-sky-100 cursor-pointer"
+                >
+                  تعديل
+                </button>
+                <button
+                  type="button"
+                  onclick="deleteObligation('${item.id}')"
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 cursor-pointer"
+                >
+                  حذف
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    // تبديل حالة السداد بنقرة واحدة مع حفظ فوري في localStorage
+    function toggleObligationPaid(id) {
+      const target = state.obligations.find(o => o.id === id);
+      if (!target) return;
+
+      const payInfo = normalizeObligationPayment(target);
+      if (payInfo.isFullyPaid) {
+        target.paid = false;
+        target.paidAmount = 0;
+        showToast(`تم إعادة "${target.name}" إلى غير مدفوع.`, 'warning');
+      } else {
+        target.paid = true;
+        target.paidAmount = Number(target.amount) || 0;
+        showToast(`تم تسجيل "${target.name}" كمدفوع بالكامل.`, 'success');
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    // مزامنة حقل السداد الجزئي داخل نافذة الالتزام
+    function syncPartialPaidUI() {
+      const statusSelect = document.getElementById('oblPaidSelect');
+      const wrap = document.getElementById('partialPaidAmountWrap');
+      const paidInput = document.getElementById('oblPaidAmountInput');
+      const hintEl = document.getElementById('partialRemainingHint');
+      const totalAmt = Math.max(0, Number(document.getElementById('oblAmountInput').value) || 0);
+
+      if (!statusSelect || !wrap || !paidInput || !hintEl) return;
+
+      if (statusSelect.value === 'partial') {
+        wrap.classList.remove('hidden');
+        paidInput.max = totalAmt > 0 ? String(totalAmt) : '';
+        const entered = Math.max(0, Number(paidInput.value) || 0);
+        const rem = Math.max(0, totalAmt - entered);
+        hintEl.textContent = `المتبقي المتوقع: ${formatSAR(rem)}`;
+      } else {
+        wrap.classList.add('hidden');
+      }
+    }
+
+    // فتح نافذة إضافة التزام جديد
+    function openAddObligationModal() {
+      document.getElementById('editingObligationId').value = '';
+      document.getElementById('obligationModalTitle').textContent = 'إضافة التزام شهري جديد';
+      document.getElementById('submitObligationBtn').textContent = 'حفظ الالتزام';
+      document.getElementById('cancelEditModeBtn').classList.add('hidden');
+      document.getElementById('obligationForm').reset();
+      document.getElementById('oblDueDayInput').value = '28';
+      document.getElementById('oblPaidSelect').value = 'unpaid';
+      document.getElementById('oblPaidAmountInput').value = '';
+      syncPartialPaidUI();
+
+      const modal = document.getElementById('obligationModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('oblNameInput').focus();
+    }
+
+    // فتح نافذة تعديل التزام قائم
+    function openEditObligationModal(id) {
+      const target = state.obligations.find(o => o.id === id);
+      if (!target) return;
+
+      const payInfo = normalizeObligationPayment(target);
+      document.getElementById('editingObligationId').value = target.id;
+      document.getElementById('obligationModalTitle').textContent = 'تعديل بيانات الالتزام';
+      document.getElementById('submitObligationBtn').textContent = 'حفظ التعديلات';
+      document.getElementById('cancelEditModeBtn').classList.remove('hidden');
+
+      document.getElementById('oblNameInput').value = target.name || '';
+      document.getElementById('oblAmountInput').value = target.amount || '';
+      document.getElementById('oblCategoryInput').value = target.category || 'أخرى';
+      document.getElementById('oblDueDayInput').value = target.dueDay || 1;
+      document.getElementById('oblNotesInput').value = target.notes || '';
+
+      if (payInfo.isFullyPaid) {
+        document.getElementById('oblPaidSelect').value = 'paid';
+        document.getElementById('oblPaidAmountInput').value = '';
+      } else if (payInfo.isPartial) {
+        document.getElementById('oblPaidSelect').value = 'partial';
+        document.getElementById('oblPaidAmountInput').value = payInfo.paidAmt;
+      } else {
+        document.getElementById('oblPaidSelect').value = 'unpaid';
+        document.getElementById('oblPaidAmountInput').value = '';
+      }
+
+      syncPartialPaidUI();
+
+      const modal = document.getElementById('obligationModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('oblNameInput').focus();
+    }
+
+    // إلغاء وضع التعديل وإعادة النموذج لإضافة التزام جديد
+    function cancelEditMode() {
+      openAddObligationModal();
+      showToast('تم إلغاء التعديل؛ يمكنك الآن إضافة التزام جديد.', 'warning');
+    }
+
+    // إغلاق نافذة الالتزام
+    function closeObligationModal() {
+      const modal = document.getElementById('obligationModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.getElementById('editingObligationId').value = '';
+      document.getElementById('cancelEditModeBtn').classList.add('hidden');
+    }
+
+    // فتح وإغلاق نافذة إدارة البيانات
+    function openDataModal() {
+      const modal = document.getElementById('dataModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDataModal() {
+      const modal = document.getElementById('dataModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // فتح نافذة السداد السريع للدفعات الكاملة أو الجزئية
+    function openQuickPayModal(id) {
+      const target = state.obligations.find(o => o.id === id);
+      if (!target) return;
+
+      const payInfo = normalizeObligationPayment(target);
+      if (payInfo.remainingToPay <= 0) return;
+
+      document.getElementById('quickPayObligationId').value = target.id;
+      document.getElementById('quickPayObligationName').textContent = `${target.name} • الإجمالي: ${formatSAR(target.amount)}`;
+      document.getElementById('quickPayRemainingLabel').textContent = formatSAR(payInfo.remainingToPay);
+      document.getElementById('quickPayAmountInput').value = payInfo.remainingToPay;
+      document.getElementById('quickPayAmountInput').max = String(payInfo.remainingToPay);
+
+      const modal = document.getElementById('quickPayModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('quickPayAmountInput').focus();
+    }
+
+    function closeQuickPayModal() {
+      const modal = document.getElementById('quickPayModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // حذف التزام مع تأكيد
+    async function deleteObligation(id) {
+      const target = state.obligations.find(o => o.id === id);
+      if (!target) return;
+
+      const confirmed = await openConfirmModal(
+        'حذف التزام شهري',
+        `هل أنت متأكد من حذف "${target.name}" بقيمة ${formatSAR(target.amount)}؟`
+      );
+
+      if (confirmed) {
+        state.obligations = state.obligations.filter(o => o.id !== id);
+        saveState();
+        renderAll();
+        showToast('تم حذف الالتزام بنجاح.', 'success');
+      }
+    }
+
+    // ربط الأحداث الرئيسية للتطبيق
+    function bindEvents() {
+      // أحداث تسجيل الدخول وإنشاء الحساب وتسجيل الخروج
+      document.getElementById('tabLoginBtn').addEventListener('click', () => switchAuthMode('login'));
+      document.getElementById('tabRegisterBtn').addEventListener('click', () => switchAuthMode('register'));
+      document.getElementById('authForm').addEventListener('submit', handleAuthSubmit);
+      document.getElementById('logoutBtn').addEventListener('click', logoutCurrentUser);
+
+      // الوضع الليلي والنهاري
+      document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+
+      // حفظ الراتب والدخل الإضافي وتحديث كافة المؤشرات والرسوم فوراً
+      document.getElementById('salaryForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const baseVal = Math.max(0, Number(document.getElementById('baseSalaryInput').value) || 0);
+        const bonusVal = Math.max(0, Number(document.getElementById('bonusSalaryInput').value) || 0);
+        state.baseSalary = baseVal;
+        state.bonusSalary = bonusVal;
+        state.alertThreshold = Math.min(95, Math.max(10, Number(document.getElementById('alertThresholdRange').value) || 50));
+        saveState();
+        renderAll();
+        showToast('تم حفظ وتحديث الراتب والميزانية وكافة المؤشرات المالية.', 'success');
+      });
+
+      // شريط حد التنبيه الذكي
+      document.getElementById('alertThresholdRange').addEventListener('input', (e) => {
+        state.alertThreshold = Number(e.target.value) || 50;
+        document.getElementById('alertThresholdValue').textContent = `${state.alertThreshold}%`;
+        saveState();
+        const summary = calculateFinancialSummary();
+        renderSummaryCards(summary);
+        renderSmartAlert(summary);
+      });
+
+      // حقول التقسيم الذكي للراتب
+      ['allocNeedsInput', 'allocWantsInput', 'allocSavingsInput'].forEach((inputId) => {
+        document.getElementById(inputId).addEventListener('input', () => {
+          state.allocation.needs = Math.min(100, Math.max(0, Number(document.getElementById('allocNeedsInput').value) || 0));
+          state.allocation.wants = Math.min(100, Math.max(0, Number(document.getElementById('allocWantsInput').value) || 0));
+          state.allocation.savings = Math.min(100, Math.max(0, Number(document.getElementById('allocSavingsInput').value) || 0));
+          saveState();
+          const totalIncome = (Number(state.baseSalary) || 0) + (Number(state.bonusSalary) || 0);
+          renderSalaryFormAndAllocation(totalIncome);
+        });
+      });
+
+      document.getElementById('resetAllocationBtn').addEventListener('click', () => {
+        state.allocation = { needs: 50, wants: 30, savings: 20 };
+        saveState();
+        renderAll();
+        showToast('تمت استعادة توزيع 50/30/20 الافتراضي.', 'success');
+      });
+
+      // نافذة الالتزام (إضافة / تعديل)
+      document.getElementById('openAddModalBtn').addEventListener('click', openAddObligationModal);
+      document.getElementById('closeObligationModalBtn').addEventListener('click', closeObligationModal);
+      document.getElementById('cancelObligationModalBtn').addEventListener('click', closeObligationModal);
+      document.getElementById('cancelEditModeBtn').addEventListener('click', cancelEditMode);
+
+      // نافذة إدارة البيانات والنسخ الاحتياطي
+      document.getElementById('openDataModalBtn').addEventListener('click', openDataModal);
+      document.getElementById('closeDataModalBtn').addEventListener('click', closeDataModal);
+
+      // تحديث واجهة السداد الجزئي عند تغيير الحالة أو المبلغ الإجمالي أو المدفوع
+      document.getElementById('oblPaidSelect').addEventListener('change', syncPartialPaidUI);
+      document.getElementById('oblAmountInput').addEventListener('input', syncPartialPaidUI);
+      document.getElementById('oblPaidAmountInput').addEventListener('input', syncPartialPaidUI);
+
+      // حفظ الالتزام (إضافة جديدة أو اعتماد تعديل قائم)
+      document.getElementById('obligationForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('editingObligationId').value.trim();
+        const name = document.getElementById('oblNameInput').value.trim();
+        const amount = Number(document.getElementById('oblAmountInput').value);
+        const category = document.getElementById('oblCategoryInput').value;
+        const dueDay = Math.min(31, Math.max(1, Number(document.getElementById('oblDueDayInput').value) || 1));
+        const paymentStatus = document.getElementById('oblPaidSelect').value;
+        const notes = document.getElementById('oblNotesInput').value.trim();
+
+        if (!name || isNaN(amount) || amount <= 0) {
+          showToast('يرجى إدخال اسم صحيح ومبلغ أكبر من صفر.', 'error');
+          return;
+        }
+
+        let paidAmount = 0;
+        let isPaid = false;
+
+        if (paymentStatus === 'paid') {
+          paidAmount = amount;
+          isPaid = true;
+        } else if (paymentStatus === 'partial') {
+          const enteredPartial = Number(document.getElementById('oblPaidAmountInput').value);
+          if (isNaN(enteredPartial) || enteredPartial <= 0) {
+            showToast('يرجى إدخال مبلغ جزئي مدفوع أكبر من صفر.', 'error');
+            return;
+          }
+          if (enteredPartial >= amount) {
+            paidAmount = amount;
+            isPaid = true;
+          } else {
+            paidAmount = enteredPartial;
+            isPaid = false;
+          }
+        } else {
+          paidAmount = 0;
+          isPaid = false;
+        }
+
+        if (editId) {
+          const idx = state.obligations.findIndex(o => o.id === editId);
+          if (idx !== -1) {
+            state.obligations[idx] = {
+              ...state.obligations[idx],
+              name,
+              amount,
+              paidAmount,
+              category,
+              dueDay,
+              paid: isPaid,
+              notes
+            };
+            saveState();
+            closeObligationModal();
+            renderAll();
+            showToast(`تم حفظ التعديلات على "${name}" وتحديث البيانات فوراً.`, 'success');
+            return;
+          }
+        }
+
+        state.obligations.push({
+          id: 'obl-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          name,
+          amount,
+          paidAmount,
+          category,
+          dueDay,
+          paid: isPaid,
+          notes
+        });
+
+        saveState();
+        closeObligationModal();
+        renderAll();
+        showToast(`تم حفظ الالتزام "${name}" بنجاح.`, 'success');
+      });
+
+      // التصفية والبحث
+      document.querySelectorAll('.status-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeStatusFilter = btn.getAttribute('data-status-filter');
+          document.querySelectorAll('.status-filter-btn').forEach(b => {
+            if (b === btn) {
+              b.className = 'status-filter-btn px-4 py-2 rounded-xl text-sm font-bold bg-brand-600 text-white shadow-sm transition-all whitespace-nowrap cursor-pointer';
+            } else {
+              b.className = 'status-filter-btn px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 dark:bg-navy-850 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 transition-all whitespace-nowrap cursor-pointer';
+            }
+          });
+          renderObligationsList();
+        });
+      });
+
+      document.getElementById('categoryFilterSelect').addEventListener('change', (e) => {
+        activeCategoryFilter = e.target.value;
+        renderObligationsList();
+      });
+
+      document.getElementById('sortObligationsSelect').addEventListener('change', (e) => {
+        activeSortOrder = e.target.value;
+        renderObligationsList();
+      });
+
+      document.getElementById('searchObligationsInput').addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderObligationsList();
+      });
+
+      // أحداث نافذة السداد السريع
+      document.getElementById('closeQuickPayModalBtn').addEventListener('click', closeQuickPayModal);
+      document.getElementById('cancelQuickPayBtn').addEventListener('click', closeQuickPayModal);
+
+      document.querySelectorAll('.quick-pct-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pct = Number(btn.getAttribute('data-quick-pct')) || 1;
+          const id = document.getElementById('quickPayObligationId').value;
+          const target = state.obligations.find(o => o.id === id);
+          if (!target) return;
+          const rem = normalizeObligationPayment(target).remainingToPay;
+          const suggested = pct >= 1 ? rem : Number((rem * pct).toFixed(2));
+          document.getElementById('quickPayAmountInput').value = Math.max(0.01, Math.min(rem, suggested));
+        });
+      });
+
+      document.getElementById('quickPayForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('quickPayObligationId').value;
+        const addedAmt = Number(document.getElementById('quickPayAmountInput').value);
+        const target = state.obligations.find(o => o.id === id);
+        if (!target || isNaN(addedAmt) || addedAmt <= 0) {
+          showToast('يرجى إدخال مبلغ دفعة صحيح أكبر من صفر.', 'error');
+          return;
+        }
+
+        const currentNorm = normalizeObligationPayment(target);
+        const newPaidTotal = Math.min(currentNorm.total, currentNorm.paidAmt + addedAmt);
+        target.paidAmount = newPaidTotal;
+        target.paid = newPaidTotal >= currentNorm.total;
+
+        saveState();
+        closeQuickPayModal();
+        renderAll();
+        if (target.paid) {
+          showToast(`تم إكمال سداد "${target.name}" بالكامل!`, 'success');
+        } else {
+          showToast(`تم إضافة دفعة بقيمة ${formatSAR(addedAmt)} لـ "${target.name}".`, 'success');
+        }
+      });
+
+      // تصدير البيانات بصيغة JSON
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        try {
+          const payload = {
+            app: 'MudabbirFinancialManager',
+            exportedAt: new Date().toISOString(),
+            data: state
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          const dateTag = new Date().toISOString().slice(0, 10);
+          a.href = url;
+          a.download = `mudabbir-backup-${dateTag}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast('تم تصدير النسخة الاحتياطية بنجاح.', 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('حدث خطأ أثناء تصدير الملف.', 'error');
+        }
+      });
+
+      // استيراد نسخة احتياطية JSON
+      document.getElementById('importJsonInput').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          try {
+            const parsed = JSON.parse(event.target.result);
+            const importedData = parsed.data || parsed;
+            if (!importedData || !Array.isArray(importedData.obligations)) {
+              throw new Error('بنية ملف JSON غير صالحة');
+            }
+
+            state = {
+              baseSalary: Number(importedData.baseSalary) || 0,
+              bonusSalary: Number(importedData.bonusSalary) || 0,
+              alertThreshold: Number(importedData.alertThreshold) || 50,
+              allocation: {
+                needs: Math.min(100, Math.max(0, Number(importedData.allocation?.needs ?? 50))),
+                wants: Math.min(100, Math.max(0, Number(importedData.allocation?.wants ?? 30))),
+                savings: Math.min(100, Math.max(0, Number(importedData.allocation?.savings ?? 20)))
+              },
+              obligations: importedData.obligations.map((item, idx) => {
+                const amt = Math.max(0, Number(item.amount) || 0);
+                const norm = normalizeObligationPayment({ ...item, amount: amt });
+                return {
+                  id: item.id || `imp-${Date.now()}-${idx}`,
+                  name: String(item.name || 'التزام بدون اسم'),
+                  amount: amt,
+                  paidAmount: norm.paidAmt,
+                  category: item.category || 'أخرى',
+                  dueDay: Math.min(31, Math.max(1, Number(item.dueDay) || 1)),
+                  paid: norm.isFullyPaid,
+                  notes: String(item.notes || '')
+                };
+              })
+            };
+
+            saveState();
+            closeDataModal();
+            renderAll();
+            showToast('تم استيراد البيانات والنسخة الاحتياطية بنجاح.', 'success');
+          } catch (err) {
+            console.error(err);
+            showToast('تعذر قراءة الملف؛ تأكد من أنه ملف JSON صالح.', 'error');
+          } finally {
+            e.target.value = '';
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // تحميل البيانات التجريبية
+      document.getElementById('loadDemoDataBtn').addEventListener('click', async () => {
+        const ok = await openConfirmModal(
+          'تحميل البيانات التجريبية',
+          'سيتم استبدال البيانات الحالية بأمثلة تجريبية جاهزة بالريال السعودي. هل تريد الاستمرار؟'
+        );
+        if (ok) {
+          state = getDefaultDemoState();
+          saveState();
+          closeDataModal();
+          renderAll();
+          showToast('تم تحميل البيانات التجريبية بنجاح.', 'success');
+        }
+      });
+
+      // أزرار نافذة التأكيد
+      document.getElementById('confirmCancelBtn').addEventListener('click', () => closeConfirmModal(false));
+      document.getElementById('confirmOkBtn').addEventListener('click', () => closeConfirmModal(true));
+
+      // إغلاق النوافذ المنبثقة عند النقر خارجها
+      ['obligationModal', 'quickPayModal', 'dataModal', 'confirmModal'].forEach(modalId => {
+        document.getElementById(modalId).addEventListener('click', (e) => {
+          if (e.target.id === modalId) {
+            if (modalId === 'obligationModal') closeObligationModal();
+            if (modalId === 'quickPayModal') closeQuickPayModal();
+            if (modalId === 'dataModal') closeDataModal();
+            if (modalId === 'confirmModal') closeConfirmModal(false);
+          }
+        });
+      });
+
+      // دعم إغلاق النوافذ النشطة بمفتاح Escape لراحة أكبر في الاستخدام
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (!document.getElementById('obligationModal').classList.contains('hidden')) closeObligationModal();
+          if (!document.getElementById('quickPayModal').classList.contains('hidden')) closeQuickPayModal();
+          if (!document.getElementById('dataModal').classList.contains('hidden')) closeDataModal();
+          if (!document.getElementById('confirmModal').classList.contains('hidden')) closeConfirmModal(false);
+        }
+      });
+    }
+
+    // رسم الرسوم البيانية التفاعلية عبر Chart.js
+    function renderCharts(summary = calculateFinancialSummary()) {
+      if (typeof Chart === 'undefined') return;
+
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#cbd5e1' : '#334155';
+      const borderColor = isDark ? '#0b1221' : '#ffffff';
+
+      // 1. تجميع الالتزامات حسب الفئة
+      const categoryTotals = {};
+      state.obligations.forEach(item => {
+        const cat = item.category || 'أخرى';
+        const amt = Math.max(0, Number(item.amount) || 0);
+        if (amt > 0) {
+          categoryTotals[cat] = (categoryTotals[cat] || 0) + amt;
+        }
+      });
+
+      const catLabels = Object.keys(categoryTotals);
+      const catValues = Object.values(categoryTotals);
+      const catBgColors = catLabels.map(lbl => CATEGORY_COLORS[lbl] || '#64748b');
+
+      const catCanvas = document.getElementById('categoryChartCanvas');
+      const catEmpty = document.getElementById('categoryChartEmpty');
+
+      if (categoryChartInstance) {
+        categoryChartInstance.destroy();
+        categoryChartInstance = null;
+      }
+
+      if (catLabels.length === 0) {
+        catCanvas.classList.add('hidden');
+        catEmpty.classList.remove('hidden');
+      } else {
+        catCanvas.classList.remove('hidden');
+        catEmpty.classList.add('hidden');
+
+        categoryChartInstance = new Chart(catCanvas.getContext('2d'), {
+          type: 'doughnut',
+          data: {
+            labels: catLabels,
+            datasets: [{
+              data: catValues,
+              backgroundColor: catBgColors,
+              borderColor: borderColor,
+              borderWidth: 2.5,
+              hoverOffset: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: {
+                  color: textColor,
+                  font: { family: 'Cairo, Tajawal, sans-serif', size: 12, weight: '600' },
+                  padding: 14,
+                  usePointStyle: true
+                }
+              },
+              tooltip: {
+                rtl: true,
+                textDirection: 'rtl',
+                callbacks: {
+                  label: (ctx) => ` ${ctx.label}: ${formatSAR(ctx.raw)}`
+                }
+              }
+            }
+          }
+        });
+      }
+
+      // 2. رسم مقارنة الالتزامات بالمتبقي من الراتب
+      const salCanvas = document.getElementById('salaryComparisonChartCanvas');
+      const salEmpty = document.getElementById('salaryChartEmpty');
+
+      if (salaryChartInstance) {
+        salaryChartInstance.destroy();
+        salaryChartInstance = null;
+      }
+
+      if (summary.totalIncome <= 0 && summary.totalObligations <= 0) {
+        salCanvas.classList.add('hidden');
+        salEmpty.classList.remove('hidden');
+      } else {
+        salCanvas.classList.remove('hidden');
+        salEmpty.classList.add('hidden');
+
+        const remainingPositive = Math.max(0, summary.remainingSalary);
+        const deficit = summary.remainingSalary < 0 ? Math.abs(summary.remainingSalary) : 0;
+
+        const labels = deficit > 0
+          ? ['الالتزامات الشهرية', 'تجاوز الدخل (عجز)']
+          : ['الالتزامات الشهرية', 'المتبقي من الدخل'];
+
+        const values = deficit > 0
+          ? [summary.totalObligations, deficit]
+          : [summary.totalObligations, remainingPositive];
+
+        const colors = deficit > 0
+          ? ['#f59e0b', '#ef4444']
+          : ['#f59e0b', '#10b981'];
+
+        salaryChartInstance = new Chart(salCanvas.getContext('2d'), {
+          type: 'pie',
+          data: {
+            labels,
+            datasets: [{
+              data: values,
+              backgroundColor: colors,
+              borderColor: borderColor,
+              borderWidth: 2.5,
+              hoverOffset: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: {
+                  color: textColor,
+                  font: { family: 'Cairo, Tajawal, sans-serif', size: 12, weight: '600' },
+                  padding: 14,
+                  usePointStyle: true
+                }
+              },
+              tooltip: {
+                rtl: true,
+                textDirection: 'rtl',
+                callbacks: {
+                  label: (ctx) => ` ${ctx.label}: ${formatSAR(ctx.raw)}`
+                }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    // تشغيل التطبيق عند اكتمال تحميل الصفحة
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      currentUser = getActiveUser();
+      state = loadState();
+      bindEvents();
+      renderAll();
+    });
+  </script>
+
+  <!-- ربط الموقع مع Firebase وتفعيل المصادقة وحفظ بيانات كل مستخدم في Firestore -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged,
+      updateProfile
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAmyCeWKg5punWn6svrqson3NpPQAvZxLM",
+      authDomain: "savesalary-5e7ba.firebaseapp.com",
+      projectId: "savesalary-5e7ba",
+      storageBucket: "savesalary-5e7ba.firebasestorage.app",
+      messagingSenderId: "926315468997",
+      appId: "1:926315468997:web:3547fc5566a3934cdd38ac"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let isSyncingFromCloud = false;
+    let firebaseAuthReady = true;
+
+    function sanitizeCloudState(rawData) {
+      if (!rawData || typeof rawData !== 'object') {
+        return getEmptyUserState();
+      }
+      const obligationsList = Array.isArray(rawData.obligations)
+        ? rawData.obligations.map((item, idx) => {
+            const amount = Math.max(0, Number(item.amount) || 0);
+            const norm = normalizeObligationPayment({ ...item, amount });
+            return {
+              id: item.id || `cloud-obl-${Date.now()}-${idx}`,
+              name: String(item.name || 'التزام بدون اسم'),
+              amount,
+              paidAmount: norm.paidAmt,
+              category: item.category || 'أخرى',
+              dueDay: Math.min(31, Math.max(1, Number(item.dueDay) || 1)),
+              paid: norm.isFullyPaid,
+              notes: String(item.notes || '')
+            };
+          })
+        : [];
+
+      return {
+        baseSalary: Math.max(0, Number(rawData.baseSalary) || 0),
+        bonusSalary: Math.max(0, Number(rawData.bonusSalary) || 0),
+        alertThreshold: Math.min(95, Math.max(10, Number(rawData.alertThreshold) || 50)),
+        allocation: {
+          needs: Math.min(100, Math.max(0, Number(rawData.allocation?.needs ?? 50))),
+          wants: Math.min(100, Math.max(0, Number(rawData.allocation?.wants ?? 30))),
+          savings: Math.min(100, Math.max(0, Number(rawData.allocation?.savings ?? 20)))
+        },
+        obligations: obligationsList
+      };
+    }
+
+    async function syncStateToFirestore(uid, nextState) {
+      if (!uid || isSyncingFromCloud || !firebaseAuthReady) return;
+      try {
+        const userDocRef = doc(db, 'users', uid, 'finance', 'current');
+        await setDoc(userDocRef, {
+          ...nextState,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+      } catch (err) {
+        console.warn('تعذر مزامنة البيانات مع Firestore، تم الحفظ محلياً:', err);
+      }
+    }
+
+    async function loadUserStateFromFirestore(fbUser) {
+      isSyncingFromCloud = true;
+      try {
+        const userDocRef = doc(db, 'users', fbUser.uid, 'finance', 'current');
+        const snap = await getDoc(userDocRef);
+
+        if (snap.exists()) {
+          state = sanitizeCloudState(snap.data());
+        } else {
+          // ترحيل بيانات الجلسة المحلية إن وجدت لحساب هذا المستخدم لأول مرة
+          const localSnap = loadState();
+          state = sanitizeCloudState(localSnap);
+          await setDoc(userDocRef, {
+            ...state,
+            email: fbUser.email || '',
+            name: fbUser.displayName || currentUser?.name || fbUser.email?.split('@')[0] || 'مستخدم',
+            createdAt: new Date().toISOString()
+          });
+        }
+
+        localStorage.setItem(getUserStorageKey(fbUser.uid), JSON.stringify(state));
+        renderAll();
+      } catch (err) {
+        console.warn('تعذر جلب البيانات من Firestore، سيتم استخدام البيانات المحلية الخاصة بالمستخدم:', err);
+        state = loadState();
+        renderAll();
+      } finally {
+        isSyncingFromCloud = false;
+      }
+    }
+
+    // التحقق من حالة إعداد Firebase Auth عبر مستمع الحالة الأولي
+    onAuthStateChanged(auth, async (fbUser) => {
+      if (fbUser) {
+        firebaseAuthReady = true;
+        currentUser = {
+          id: fbUser.uid,
+          name: fbUser.displayName || fbUser.email?.split('@')[0] || 'مستخدم',
+          email: fbUser.email || ''
+        };
+        setActiveSession(currentUser);
+        updateAuthVisibilityUI();
+        await loadUserStateFromFirestore(fbUser);
+      }
+    }, (err) => {
+      if (err?.code === 'auth/configuration-not-found') {
+        firebaseAuthReady = false;
+      }
+    });
+
+    // تنفيذ الدخول أو التسجيل عبر النظام المحلي المعزول لكل مستخدم عند غياب تهيئة Firebase Auth
+    function authenticateWithIsolatedLocalAccount(email, password, fullName) {
+      const users = loadUsersRegistry();
+      const hashed = hashPasswordSimple(password);
+
+      if (authMode === 'register') {
+        if (!fullName) {
+          showAuthError('يرجى إدخال الاسم الكامل لإنشاء الحساب.');
+          return false;
+        }
+        const exists = users.some(u => normalizeEmail(u.email) === email);
+        if (exists) {
+          showAuthError('هذا البريد الإلكتروني مسجل مسبقاً. يرجى تسجيل الدخول أو استخدام بريد آخر.');
+          return false;
+        }
+        const newUser = {
+          id: 'usr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          name: fullName,
+          email,
+          passwordHash: hashed,
+          createdAt: new Date().toISOString()
+        };
+        users.push(newUser);
+        saveUsersRegistry(users);
+        localStorage.setItem(getUserStorageKey(newUser.id), JSON.stringify(getEmptyUserState()));
+        currentUser = newUser;
+        setActiveSession(newUser);
+        state = loadState();
+        updateAuthVisibilityUI();
+        renderAll();
+        showToast(`مرحباً ${newUser.name}! تم إنشاء حسابك الخاص وتأمين خصوصية بياناتك.`, 'success');
+        return true;
+      }
+
+      const user = users.find(u => normalizeEmail(u.email) === email && u.passwordHash === hashed);
+      if (!user) {
+        showAuthError('البريد الإلكتروني أو كلمة المرور غير صحيحة.');
+        return false;
+      }
+      currentUser = user;
+      setActiveSession(user);
+      state = loadState();
+      updateAuthVisibilityUI();
+      renderAll();
+      showToast(`أهلاً بك مجدداً يا ${user.name}.`, 'success');
+      return true;
+    }
+
+    // ربط حفظ الحالة المحلي مع المزامنة السحابية في Firestore
+    const originalSaveState = window.saveState;
+    window.saveState = function patchedSaveState() {
+      if (typeof originalSaveState === 'function') {
+        originalSaveState();
+      }
+      if (auth.currentUser && firebaseAuthReady && !isSyncingFromCloud) {
+        syncStateToFirestore(auth.currentUser.uid, state);
+      }
+    };
+
+    // تجاوز معالج الدخول/التسجيل لاستخدام Firebase Authentication مع تراجع آمن عند auth/configuration-not-found
+    const authFormEl = document.getElementById('authForm');
+    if (authFormEl) {
+      const cleanAuthForm = authFormEl.cloneNode(true);
+      authFormEl.parentNode.replaceChild(cleanAuthForm, authFormEl);
+
+      cleanAuthForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = normalizeEmail(document.getElementById('authEmailInput').value);
+        const password = document.getElementById('authPasswordInput').value || '';
+        const fullName = (document.getElementById('authFullNameInput').value || '').trim();
+        const submitBtn = document.getElementById('authSubmitBtn');
+
+        if (!email || !email.includes('@')) {
+          showAuthError('يرجى إدخال بريد إلكتروني صحيح.');
+          return;
+        }
+        if (password.length < 6) {
+          showAuthError('يجب أن تتكون كلمة المرور من 6 أحرف أو أكثر.');
+          return;
+        }
+
+        try {
+          submitBtn.disabled = true;
+          if (!firebaseAuthReady) {
+            if (authenticateWithIsolatedLocalAccount(email, password, fullName)) {
+              cleanAuthForm.reset();
+            }
+            return;
+          }
+
+          if (authMode === 'register') {
+            if (!fullName) {
+              showAuthError('يرجى إدخال الاسم الكامل لإنشاء الحساب.');
+              return;
+            }
+            const cred = await createUserWithEmailAndPassword(auth, email, password);
+            await updateProfile(cred.user, { displayName: fullName });
+            try {
+              await setDoc(doc(db, 'users', cred.user.uid, 'finance', 'current'), {
+                ...getEmptyUserState(),
+                name: fullName,
+                email,
+                createdAt: new Date().toISOString()
+              });
+            } catch (dbErr) {
+              console.warn('تعذر إنشاء مستند البداية في Firestore:', dbErr);
+            }
+            cleanAuthForm.reset();
+            showToast(`مرحباً ${fullName}! تم إنشاء حسابك بنجاح.`, 'success');
+          } else {
+            await signInWithEmailAndPassword(auth, email, password);
+            cleanAuthForm.reset();
+            showToast('تم تسجيل الدخول بنجاح.', 'success');
+          }
+        } catch (err) {
+          if (err?.code === 'auth/configuration-not-found') {
+            // خدمة المصادقة غير مفعلة أو غير مهيأة في مشروع Firebase الحالي؛ نفعّل الوضع الآمن المعزول تلقائياً
+            firebaseAuthReady = false;
+            if (authenticateWithIsolatedLocalAccount(email, password, fullName)) {
+              cleanAuthForm.reset();
+            }
+            return;
+          }
+
+          console.error('خطأ في المصادقة:', err);
+          if (err.code === 'auth/email-already-in-use') {
+            showAuthError('هذا البريد الإلكتروني مسجل مسبقاً. يرجى تسجيل الدخول.');
+          } else if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
+            showAuthError('البريد الإلكتروني أو كلمة المرور غير صحيحة.');
+          } else {
+            showAuthError('تعذر إتمام العملية الآن. تحقق من بيانات الدخول أو إعدادات المصادقة في Firebase.');
+          }
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+    }
+
+    // ربط زر تسجيل الخروج
+    const logoutBtnEl = document.getElementById('logoutBtn');
+    if (logoutBtnEl) {
+      const cleanLogoutBtn = logoutBtnEl.cloneNode(true);
+      logoutBtnEl.parentNode.replaceChild(cleanLogoutBtn, logoutBtnEl);
+      cleanLogoutBtn.addEventListener('click', async () => {
+        try {
+          if (auth.currentUser && firebaseAuthReady) {
+            await signOut(auth);
+          }
+          currentUser = null;
+          setActiveSession(null);
+          state = getEmptyUserState();
+          switchAuthMode('login');
+          updateAuthVisibilityUI();
+          showToast('تم تسجيل الخروج بنجاح.', 'success');
+        } catch (err) {
+          console.error('خطأ أثناء تسجيل الخروج:', err);
+          showToast('حدث خطأ أثناء تسجيل الخروج.', 'error');
+        }
+      });
+    }
+  </script>
+</body>
+</html>
